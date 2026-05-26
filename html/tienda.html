@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eden Systems — Store</title>
+
+    <!-- Adobe Fonts (mismas que en toda la web) -->
+    <link rel="stylesheet" href="https://use.typekit.net/int7qyn.css" />
+
+    <!-- Iconos -->
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+
+    <!-- Bootstrap desde CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- ============================================================
+         ESTILOS GLOBALES + ESTILOS PROPIOS DE LA TIENDA
+         tienda.html está al mismo nivel que index.html,
+         por lo que la ruta a css/estilos.css es directa.
+    ============================================================ -->
+    <link  href="../css/estilos.css" rel="stylesheet" />
+
+    <style>
+      /* ============================================================
+         ESTILOS ESPECÍFICOS DE LA TIENDA
+         Las variables de color y tipografía (--crema, --hover, etc.)
+         vienen de estilos.css, así que podemos usarlas aquí también.
+      ============================================================ */
+
+      /* Espacio para que el contenido no quede tapado por el navbar fijo */
+      body { padding-top: 65px; }
+
+      /* ---- ZONA PRINCIPAL ---- */
+      .producto-zona { padding: 4rem 0 5rem; }
+
+      /* ---- GALERÍA ---- */
+      /* Contenedor cuadrado de la imagen principal */
+      .galeria-principal {
+        position: relative;
+        background-color: #f5f5ee;
+        border: 1px solid rgba(28,39,40,0.1);
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+        cursor: zoom-in;
+        margin-bottom: 0.8rem;
+      }
+      /* Cada imagen oculta por defecto; la clase .activa la muestra */
+      .galeria-principal img {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        object-fit: contain;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+      .galeria-principal img.activa { opacity: 1; }
+
+      /* Fila de miniaturas */
+      .galeria-thumbs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+      .thumb {
+        width: 56px; height: 56px;
+        border: 1px solid rgba(28,39,40,0.12);
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.2s;
+        flex-shrink: 0;
+      }
+      .thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .thumb.activa { border-color: var(--hover); }
+      .thumb:hover  { border-color: var(--texto); }
+
+      /* ---- LIGHTBOX (imagen ampliada al hacer click) ---- */
+      .lightbox {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background-color: rgba(0,0,0,0.92);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        cursor: zoom-out;
+      }
+      .lightbox.abierto { display: flex; }
+      .lightbox img {
+        max-width: 90vw;
+        max-height: 90vh;
+        object-fit: contain;
+      }
+      /* Botón cerrar — blanco sobre negro para que se vea */
+      .lightbox-cerrar {
+        position: fixed;
+        top: 1.5rem; right: 2rem;
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 1.4rem;
+        color: rgba(255,255,255,0.6);
+        cursor: pointer;
+        background: none;
+        border: none;
+        transition: color 0.2s;
+        z-index: 2001;
+      }
+      .lightbox-cerrar:hover { color: var(--hover); }
+
+      /* ---- INFO DEL PRODUCTO ---- */
+      .producto-info { padding-left: 2.5rem; }
+
+      .producto-nombre {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 2rem;
+        color: var(--texto);
+        margin-bottom: 0.2rem;
+      }
+      .producto-subtitulo {
+        font-family: var(--nitti);
+        font-size: 10px;
+        color: var(--texto-suave);
+        letter-spacing: 0.08em;
+        margin-bottom: 1.5rem;
+        opacity: 0.6;
+      }
+      .producto-precio {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 1.4rem;
+        color: var(--texto);
+        margin-bottom: 0.3rem;
+      }
+      .producto-precio-nota {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.5;
+        margin-bottom: 2rem;
+        display: block;
+      }
+      .producto-descripcion {
+        font-family: var(--nitti);
+        font-size: 13px;
+        color: var(--texto-suave);
+        line-height: 1.9;
+        margin-bottom: 2rem;
+        text-align: right;
+      }
+
+      /* ---- CONTENIDOS DEL KIT ---- */
+      .kit-contenidos {
+        border-top: 1px solid rgba(28,39,40,0.1);
+        border-bottom: 1px solid rgba(28,39,40,0.1);
+        padding: 1.2rem 0;
+        margin-bottom: 2rem;
+      }
+      .kit-contenidos h5 {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        color: var(--texto);
+        opacity: 0.4;
+        margin-bottom: 0.8rem;
+        text-transform: uppercase;
+      }
+      .kit-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto-suave);
+        padding: 0.25rem 0;
+        border-bottom: 1px solid rgba(28,39,40,0.05);
+      }
+      .kit-item:last-child { border-bottom: none; }
+      .kit-item-nombre { color: var(--texto); }
+      .kit-item-codigo { font-size: 9px; opacity: 0.4; letter-spacing: 0.08em; }
+
+      /* ---- SELECTOR DE CANTIDAD ---- */
+      .cantidad-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .cantidad-label {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        color: var(--texto);
+        opacity: 0.5;
+        text-transform: uppercase;
+        min-width: 40px;
+      }
+      .cantidad-btn {
+        background: none;
+        border: 1px solid rgba(28,39,40,0.2);
+        color: var(--texto);
+        width: 28px; height: 28px;
+        font-family: var(--forma);
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        transition: border-color 0.2s, color 0.2s;
+      }
+      .cantidad-btn:hover { border-color: var(--hover); color: var(--hover); }
+      .cantidad-num {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 1rem;
+        color: var(--texto);
+        min-width: 1.5rem;
+        text-align: center;
+      }
+
+      /* ---- BOTONES DE COMPRA ---- */
+      .btn-comprar {
+        width: 100%;
+        padding: 0.9rem;
+        background-color: var(--texto);
+        color: var(--crema);
+        border: 1px solid var(--texto);
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 0.75rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        margin-bottom: 0.7rem;
+      }
+      .btn-comprar:hover      { background-color: var(--hover); border-color: var(--hover); }
+      .btn-comprar.confirmado { background-color: var(--hover); border-color: var(--hover); }
+
+      .btn-carrito {
+        width: 100%;
+        padding: 0.9rem;
+        background-color: transparent;
+        color: var(--texto);
+        border: 1px solid rgba(28,39,40,0.25);
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 0.75rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: border-color 0.2s, color 0.2s;
+        margin-bottom: 1.5rem;
+      }
+      .btn-carrito:hover { border-color: var(--texto); }
+
+      /* ---- UBICACIÓN ---- */
+      .ubicacion-zona { margin-bottom: 2rem; }
+      .ubicacion-label {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        color: var(--texto);
+        opacity: 0.4;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      .ubicacion-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        border-bottom: 1px solid rgba(28,39,40,0.15);
+        padding-bottom: 0.4rem;
+      }
+      .ubicacion-input {
+        flex: 1;
+        background: none;
+        border: none;
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto);
+        outline: none;
+      }
+      .ubicacion-input::placeholder { color: rgba(28,39,40,0.3); }
+      .ubicacion-detectar {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        opacity: 0.5;
+        transition: color 0.2s, opacity 0.2s;
+      }
+      .ubicacion-detectar:hover { color: var(--hover); opacity: 1; }
+      .ubicacion-detectada {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.5;
+        margin-top: 0.3rem;
+        display: none;
+      }
+
+      /* ---- GARANTÍA ---- */
+      .garantia-texto {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.45;
+        text-align: right;
+        line-height: 1.7;
+      }
+
+      /* ---- EFECTO FUCSIA AL COMPRAR ----
+         Solo afecta a la zona del producto, no a los modales.
+         JS añade .comprando al body durante 1 segundo. */
+      body.comprando .producto-zona *,
+      body.comprando .detalles-zona * {
+        color: var(--hover) !important;
+        border-color: var(--hover) !important;
+        transition: color 0.15s, border-color 0.15s !important;
+      }
+
+      /* ---- CARRITO PANEL ---- */
+      .carrito-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background-color: rgba(0,0,0,0.3);
+        z-index: 900;
+      }
+      .carrito-overlay.abierto { display: block; }
+
+      .carrito-panel {
+        position: fixed;
+        top: 0; right: -420px;
+        width: 380px;
+        max-width: 95vw;
+        height: 100vh;
+        background-color: var(--crema);
+        border-left: 1px solid rgba(28,39,40,0.1);
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        transition: right 0.35s ease;
+        padding: 2rem 1.8rem;
+      }
+      .carrito-panel.abierto { right: 0; }
+
+      .carrito-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(28,39,40,0.1);
+      }
+      .carrito-titulo {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 0.9rem;
+        letter-spacing: 0.08em;
+        color: var(--texto);
+        text-transform: uppercase;
+      }
+      .carrito-cerrar {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        background: none;
+        border: none;
+        cursor: pointer;
+        opacity: 0.5;
+        transition: color 0.2s, opacity 0.2s;
+      }
+      .carrito-cerrar:hover { color: var(--hover); opacity: 1; }
+
+      .carrito-items { flex: 1; overflow-y: auto; }
+      .carrito-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(28,39,40,0.07);
+        gap: 1rem;
+      }
+      .carrito-item-nombre {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 0.8rem;
+        color: var(--texto);
+        margin-bottom: 0.2rem;
+      }
+      .carrito-item-detalle {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.5;
+      }
+      .carrito-item-precio {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 0.85rem;
+        color: var(--texto);
+        white-space: nowrap;
+      }
+      .carrito-item-eliminar {
+        background: none;
+        border: none;
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto-suave);
+        cursor: pointer;
+        opacity: 0.3;
+        padding: 0;
+        transition: color 0.2s, opacity 0.2s;
+      }
+      .carrito-item-eliminar:hover { color: var(--hover); opacity: 1; }
+
+      .carrito-vacio {
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto-suave);
+        opacity: 0.4;
+        text-align: center;
+        padding: 3rem 0;
+        display: none;
+      }
+      .carrito-footer {
+        padding-top: 1.2rem;
+        border-top: 1px solid rgba(28,39,40,0.1);
+      }
+      .carrito-total-linea {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1.2rem;
+      }
+      .carrito-total-label {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        color: var(--texto);
+        opacity: 0.5;
+        text-transform: uppercase;
+      }
+      .carrito-total-num {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 1rem;
+        color: var(--texto);
+      }
+      .btn-checkout {
+        width: 100%;
+        padding: 0.85rem;
+        background-color: var(--texto);
+        color: var(--crema);
+        border: none;
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      .btn-checkout:hover { background-color: var(--hover); }
+
+      /* Badge del carrito en el navbar */
+      .carrito-icono-btn {
+        background: none;
+        border: none;
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        color: var(--texto);
+        cursor: pointer;
+        padding: 0.75rem;
+        position: relative;
+        transition: color 0.2s;
+      }
+      .carrito-icono-btn:hover { color: var(--hover); }
+      .carrito-badge {
+        position: absolute;
+        top: 6px; right: 4px;
+        background-color: var(--hover);
+        color: #fff;
+        font-size: 7px;
+        width: 14px; height: 14px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--forma);
+        font-weight: 500;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .carrito-badge.visible { opacity: 1; }
+
+      /* ---- SECCIÓN DE DETALLES TÉCNICOS ---- */
+      .detalles-zona {
+        padding: 4rem 0;
+        border-top: 1px solid rgba(28,39,40,0.08);
+      }
+      .detalles-titulo {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: var(--texto);
+        opacity: 0.4;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+      }
+      .instruccion-bloque {
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto-suave);
+        line-height: 2;
+        text-align: right;
+      }
+      .instruccion-num {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        color: var(--texto);
+        opacity: 0.3;
+        letter-spacing: 0.15em;
+        margin-right: 1rem;
+      }
+      .instruccion-datos {
+        opacity: 0.45;
+        font-size: 10px;
+      }
+
+      /* ---- MODALES DE SALIDA ----
+         Los textos de los modales usan colores explícitos en oscuro
+         para que nunca queden afectados por el efecto fucsia de compra. */
+      .modal-salida-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 3000;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-salida-overlay.abierto { display: flex; }
+
+      .modal-salida-caja {
+        background-color: #fffff5;
+        max-width: 480px;
+        width: 90%;
+        padding: 3rem 2.5rem;
+        border: 1px solid rgba(28,39,40,0.1);
+      }
+      .modal-salida-titulo {
+        font-family: "forma-djr-text", Georgia, serif;
+        font-weight: 500;
+        font-size: 1.1rem;
+        color: #1c2728;         /* Color explícito — no afectado por .comprando */
+        margin-bottom: 1rem;
+      }
+      .modal-salida-texto {
+        font-family: "nitti-typewriter", "Courier New", monospace;
+        font-size: 12px;
+        color: #4a5a5c;         /* Color explícito — no afectado por .comprando */
+        line-height: 1.8;
+        margin-bottom: 2rem;
+        text-align: right;
+      }
+      .modal-salida-botones {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+      }
+      /* Botón principal — quedarse */
+      .btn-quedarse {
+        padding: 0.6rem 1.5rem;
+        background-color: #1c2728;
+        color: #fffff5;
+        border: none;
+        font-family: "forma-djr-text", Georgia, serif;
+        font-weight: 500;
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      .btn-quedarse:hover { background-color: #e5004b; }
+
+      /* Botones de salir — discretos */
+      .btn-salir-igual,
+      .btn-salir-definitivo {
+        padding: 0.6rem 0.5rem;
+        background: none;
+        color: #4a5a5c;         /* Color explícito */
+        border: none;
+        font-family: "nitti-typewriter", "Courier New", monospace;
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+        opacity: 0.6;
+        transition: opacity 0.2s, color 0.2s;
+        text-decoration: underline;
+      }
+      .btn-salir-igual:hover,
+      .btn-salir-definitivo:hover { opacity: 1; color: #e5004b; }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- ============================================================
+         NAVBAR
+         Mismo estilo que index.html.
+         Los enlaces llevan de vuelta a secciones del index con #ancla.
+    ============================================================ -->
+    <nav class="navbar navbar-expand-lg fixed-top" id="navPrincipal">
+      <div class="container">
+
+        <!-- Enlace de vuelta al index -->
+        <a class="navbar-brand" href="../index.html">EDEN SYSTEMS</a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#menuResponsivo"
+          aria-controls="menuResponsivo"
+          aria-expanded="false"
+          aria-label="Abrir menú"
+        >
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menuResponsivo">
+          <ul class="navbar-nav ms-auto align-items-center">
+            <li class="nav-item mx-0 mx-lg-1">
+              <!-- Los enlaces al index usan index.html#seccion -->
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#productos">Products</a>
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#sobre-nosotros">About</a>
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#newsletter">Subscribe</a>
+            </li>
+            <!-- Botón del carrito con badge numérico -->
+            <li class="nav-item mx-0 mx-lg-1">
+              <button class="carrito-icono-btn" id="btn-abrir-carrito">
+                Cart
+                <span class="carrito-badge" id="carrito-badge">0</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </nav>
+
+
+    <!-- ============================================================
+         ZONA PRINCIPAL: galería izquierda + info derecha
+    ============================================================ -->
+    <section class="producto-zona">
+      <div class="container">
+        <div class="row g-5">
+
+          <!-- GALERÍA -->
+          <div class="col-lg-6">
+            <div class="galeria-principal" id="galeria-principal">
+              <!-- ================================================
+                   10 IMÁGENES DEL PRODUCTO
+                   Nombradas tienda1.jpg … tienda10.jpg
+                   en assets/imagenes/ (mismo nivel que index.html)
+                   La primera lleva class="activa" para mostrarse al cargar.
+                   Las miniaturas se generan automáticamente con JavaScript.
+              ================================================ -->
+              <img src="../assets/imagenes/tienda1.jpg"  alt="S.E.E.D" class="activa" />
+              <img src="../assets/imagenes/tienda2.jpg"  alt="S.E.E.D" />
+              <img src="../assets/imagenes/tienda3.jpg"  alt="S.E.E.D" />
+              <img src="../assets/imagenes/tienda4.jpg"  alt="S.E.E.D" />
+              <img src="../assets/imagenes/tienda5.jpg"  alt="S.E.E.D" />
+              <img src="../assets/imagenes/tienda6.jpg"  alt="S.E.E.D" />
+              <img src="../assets/imagenes/tienda7.jpg"  alt="S.E.E.D" />
+              <img src="../assets/imagenes/tienda8.jpg"  alt="S.E.E.D" />
+              <img src="../assets/imagenes/tienda9.jpg"  alt="S.E.E.D" />
+          
+            </div>
+            <!-- Las thumbs las genera el JS automáticamente -->
+            <div class="galeria-thumbs" id="galeria-thumbs"></div>
+          </div>
+
+          <!-- INFO DEL PRODUCTO -->
+          <div class="col-lg-6">
+            <div class="producto-info">
+
+              <h1 class="producto-nombre">S.E.E.D</h1>
+              <p class="producto-subtitulo">
+                SYNTHETIC ECOLOGICAL EXPERIENCE DEVICE &nbsp;·&nbsp;
+                Batch ES-06-2056 &nbsp;·&nbsp; Origin: New Geneva
+              </p>
+
+              <p class="producto-precio">€ 299.00</p>
+              <span class="producto-precio-nota">
+                One-time environmental access fee. Subscription to reality not included.
+              </span>
+
+              <p class="producto-descripcion">
+                The S.E.E.D kit is the primary interface between the user
+                and a fully regulated natural environment. Designed for
+                controlled indoor conditions. Ensures stable experiential
+                growth without exposure to external conditions.<br /><br />
+                Do not expose to natural soil. Avoid uncontrolled sunlight
+                exposure. Maintain artificial conditions at all times.
+                Unmonitored growth may result in system instability.
+              </p>
+
+              <!-- Contenidos del kit -->
+              <div class="kit-contenidos">
+                <h5>Kit Contents — REF. ES-06</h5>
+                <div class="kit-item">
+                  <span class="kit-item-nombre">Primary Access Medium (CD)</span>
+                  <span class="kit-item-codigo">PAM-01</span>
+                </div>
+                <div class="kit-item">
+                  <span class="kit-item-nombre">Perceptual Record Unit (Manual)</span>
+                  <span class="kit-item-codigo">PRU-02</span>
+                </div>
+                <div class="kit-item">
+                  <span class="kit-item-nombre">Seed Containment Envelope</span>
+                  <span class="kit-item-codigo">SCE-03</span>
+                </div>
+                <div class="kit-item">
+                  <span class="kit-item-nombre">Operational Usage Guidelines</span>
+                  <span class="kit-item-codigo">OUG-04</span>
+                </div>
+                <div class="kit-item">
+                  <span class="kit-item-nombre">Structural Container Unit</span>
+                  <span class="kit-item-codigo">SCU-05</span>
+                </div>
+              </div>
+
+              <!-- Selector de cantidad -->
+              <div class="cantidad-selector">
+                <span class="cantidad-label">Qty</span>
+                <button class="cantidad-btn" id="btn-menos">−</button>
+                <span class="cantidad-num" id="cantidad-num">1</span>
+                <button class="cantidad-btn" id="btn-mas">+</button>
+              </div>
+
+              <!-- Ubicación de entrega -->
+              <div class="ubicacion-zona">
+                <label class="ubicacion-label">Delivery Location</label>
+                <div class="ubicacion-input-wrap">
+                  <input
+                    class="ubicacion-input"
+                    id="ubicacion-input"
+                    type="text"
+                    placeholder="Enter your sector coordinates"
+                  />
+                  <button class="ubicacion-detectar" id="btn-detectar-ubicacion">
+                    Detect automatically →
+                  </button>
+                </div>
+                <p class="ubicacion-detectada" id="ubicacion-detectada">
+                  ✓ Location registered. Eden Systems is already aware of your coordinates.
+                </p>
+              </div>
+
+              <!-- Botones de compra -->
+              <button class="btn-comprar" id="btn-comprar">
+                Acquire S.E.E.D — € <span id="precio-total">299.00</span>
+              </button>
+              <button class="btn-carrito" id="btn-add-carrito">
+                Add to Cart
+              </button>
+
+              <p class="garantia-texto">
+                30-day satisfaction guarantee. Return policy subject to
+                environmental stabilization review. Eden Systems reserves
+                the right to retain all experiential data generated
+                during the trial period.
+              </p>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         INSTRUCCIONES OPERACIONALES — imita el manual del kit
+    ============================================================ -->
+    <section class="detalles-zona">
+      <div class="container">
+        <p class="detalles-titulo">Operational Usage Guidelines</p>
+        <div class="row">
+          <div class="col-lg-5 offset-lg-1">
+            <p class="instruccion-bloque">
+              <span class="instruccion-num">1°</span> Do not expose to natural soil<br />
+              <span class="instruccion-num">2°</span> Avoid uncontrolled sunlight exposure<br />
+              <span class="instruccion-num">3°</span> Maintain artificial conditions at all times<br />
+              <span class="instruccion-num">4°</span> Do not attempt external germination<br />
+              <span class="instruccion-num">5°</span> Ensure continuous environmental regulation<br />
+              <span class="instruccion-num">6°</span> Unmonitored growth may result in system instability
+            </p>
+          </div>
+          <div class="col-lg-4 offset-lg-1 text-end">
+            <p class="instruccion-bloque instruccion-datos">
+              Batch No: ES-06-2056<br />
+              Origin: New Geneva<br />
+              Environment Type: Simulated<br />
+              Status: Stabilized<br /><br />
+              © 2056 EDEN SYSTEMS
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         LIGHTBOX — imagen ampliada al hacer click en la galería
+    ============================================================ -->
+    <div class="lightbox" id="lightbox">
+      <button class="lightbox-cerrar" id="lightbox-cerrar">✕</button>
+      <img src="" alt="" id="lightbox-img" />
+    </div>
+
+
+    <!-- ============================================================
+         CARRITO — panel lateral deslizante desde la derecha
+    ============================================================ -->
+    <div class="carrito-overlay" id="carrito-overlay"></div>
+
+    <div class="carrito-panel" id="carrito-panel">
+      <div class="carrito-header">
+        <span class="carrito-titulo">Cart</span>
+        <button class="carrito-cerrar" id="carrito-cerrar">Close ✕</button>
+      </div>
+      <div class="carrito-items" id="carrito-items">
+        <p class="carrito-vacio" id="carrito-vacio">
+          Your cart is empty.<br />Nature awaits.
+        </p>
+      </div>
+      <div class="carrito-footer">
+        <div class="carrito-total-linea">
+          <span class="carrito-total-label">Total</span>
+          <span class="carrito-total-num" id="carrito-total">€ 0.00</span>
+        </div>
+        <button class="btn-checkout" id="btn-checkout">Proceed to Acquisition</button>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         MODAL 1 — "Are you sure you want to leave?"
+    ============================================================ -->
+    <div class="modal-salida-overlay" id="modal-salida">
+      <div class="modal-salida-caja">
+        <h2 class="modal-salida-titulo">Are you sure you want to leave?</h2>
+        <p class="modal-salida-texto">
+          The S.E.E.D system has been scientifically proven to improve
+          quality of life by 340% within the first regulated session.
+          By leaving, you are voluntarily choosing to remain disconnected
+          from your optimal experiential state.<br /><br />
+          Eden Systems cannot be held responsible for the consequences
+          of prolonged exposure to unregulated reality.
+        </p>
+        <div class="modal-salida-botones">
+          <button class="btn-quedarse" id="btn-quedarse">Stay &amp; Acquire</button>
+          <button class="btn-salir-igual" id="btn-salir-igual">Leave anyway</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL 2 — "Are you REALLY sure?"
+         Se abre solo después de pulsar "Leave anyway" en el modal 1.
+    ============================================================ -->
+    <div class="modal-salida-overlay" id="modal-salida-2">
+      <div class="modal-salida-caja">
+        <h2 class="modal-salida-titulo">Are you <em>really</em> sure?</h2>
+        <p class="modal-salida-texto">
+          Our behavioral data indicates that users who abandon the acquisition
+          process report a 78% increase in unregulated environmental exposure
+          within 30 days.<br /><br />
+          Eden Systems will not be able to protect you outside this interface.
+          This is your final opportunity to stabilize your experiential state.
+        </p>
+        <div class="modal-salida-botones">
+          <button class="btn-quedarse" id="btn-quedarse-2">I'll Stay</button>
+          <button class="btn-salir-definitivo" id="btn-salir-definitivo">Yes, leave</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      /* ============================================================
+         JAVASCRIPT DE LA TIENDA
+         1. Galería de imágenes + miniaturas
+         2. Lightbox
+         3. Cantidad y precio
+         4. Ubicación
+         5. Carrito
+         6. Efecto fucsia al comprar
+         7. Modales de salida (doble confirmación)
+      ============================================================ */
+
+      /* ---- 1. GALERÍA ---- */
+      const galeriaPrincipal = document.getElementById("galeria-principal");
+      const thumbsContenedor = document.getElementById("galeria-thumbs");
+      const imagenesGaleria  = galeriaPrincipal.querySelectorAll("img");
+      let imagenActual = 0;
+
+      /* Genera las miniaturas automáticamente a partir de las imágenes */
+      imagenesGaleria.forEach(function (img, i) {
+        /* Solo crea thumb si la imagen tiene src */
+        if (!img.src || img.src.endsWith("/")) return;
+        const thumb = document.createElement("div");
+        thumb.className = "thumb" + (i === 0 ? " activa" : "");
+        const ti = document.createElement("img");
+        ti.src = img.src; ti.alt = img.alt;
+        thumb.appendChild(ti);
+        thumbsContenedor.appendChild(thumb);
+        thumb.addEventListener("click", function () { cambiarImagen(i); });
+      });
+
+      function cambiarImagen(i) {
+        imagenesGaleria.forEach(function (img, j) {
+          img.classList.toggle("activa", j === i);
+        });
+        document.querySelectorAll(".thumb").forEach(function (t, j) {
+          t.classList.toggle("activa", j === i);
+        });
+        imagenActual = i;
+      }
+
+
+      /* ---- 2. LIGHTBOX ---- */
+      const lightbox       = document.getElementById("lightbox");
+      const lightboxImg    = document.getElementById("lightbox-img");
+      const lightboxCerrar = document.getElementById("lightbox-cerrar");
+
+      galeriaPrincipal.addEventListener("click", function () {
+        const activa = galeriaPrincipal.querySelector("img.activa");
+        if (activa && activa.src) {
+          lightboxImg.src = activa.src;
+          lightbox.classList.add("abierto");
+        }
+      });
+      lightboxCerrar.addEventListener("click", function () {
+        lightbox.classList.remove("abierto");
+      });
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) lightbox.classList.remove("abierto");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") lightbox.classList.remove("abierto");
+      });
+
+
+      /* ---- 3. CANTIDAD Y PRECIO ---- */
+      const PRECIO = 299;
+      let cantidad = 1;
+      const cantidadNumEl = document.getElementById("cantidad-num");
+      const precioTotalEl = document.getElementById("precio-total");
+
+      document.getElementById("btn-menos").addEventListener("click", function () {
+        if (cantidad > 1) { cantidad--; actualizar(); }
+      });
+      document.getElementById("btn-mas").addEventListener("click", function () {
+        if (cantidad < 99) { cantidad++; actualizar(); }
+      });
+      function actualizar() {
+        cantidadNumEl.textContent = cantidad;
+        precioTotalEl.textContent = (PRECIO * cantidad).toFixed(2);
+      }
+
+
+      /* ---- 4. UBICACIÓN ---- */
+      document.getElementById("btn-detectar-ubicacion").addEventListener("click", function () {
+        const btn = this;
+        if (navigator.geolocation) {
+          btn.textContent = "Locating...";
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              document.getElementById("ubicacion-input").value =
+                pos.coords.latitude.toFixed(4) + ", " + pos.coords.longitude.toFixed(4);
+              document.getElementById("ubicacion-detectada").style.display = "block";
+              btn.style.display = "none";
+            },
+            function () {
+              document.getElementById("ubicacion-input").placeholder =
+                "Access denied. We will find you regardless.";
+              btn.textContent = "Detect automatically →";
+            }
+          );
+        }
+      });
+
+
+      /* ---- 5. CARRITO ---- */
+      let carrito = [];
+      const carritoPanel   = document.getElementById("carrito-panel");
+      const carritoOverlay = document.getElementById("carrito-overlay");
+      const carritoItems   = document.getElementById("carrito-items");
+      const carritoVacio   = document.getElementById("carrito-vacio");
+      const carritoTotal   = document.getElementById("carrito-total");
+      const carritoBadge   = document.getElementById("carrito-badge");
+
+      function abrirCarrito()  { carritoPanel.classList.add("abierto"); carritoOverlay.classList.add("abierto"); }
+      function cerrarCarrito() { carritoPanel.classList.remove("abierto"); carritoOverlay.classList.remove("abierto"); }
+
+      document.getElementById("btn-abrir-carrito").addEventListener("click", abrirCarrito);
+      document.getElementById("carrito-cerrar").addEventListener("click", cerrarCarrito);
+      carritoOverlay.addEventListener("click", cerrarCarrito);
+
+      function renderCarrito() {
+        carritoItems.querySelectorAll(".carrito-item").forEach(function (el) { el.remove(); });
+        carritoVacio.style.display = carrito.length === 0 ? "block" : "none";
+
+        carrito.forEach(function (item, i) {
+          const div = document.createElement("div");
+          div.className = "carrito-item";
+          div.innerHTML =
+            '<div>' +
+              '<div class="carrito-item-nombre">' + item.nombre + '</div>' +
+              '<div class="carrito-item-detalle">Qty: ' + item.cantidad + '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:0.8rem">' +
+              '<span class="carrito-item-precio">€ ' + (item.precio * item.cantidad).toFixed(2) + '</span>' +
+              '<button class="carrito-item-eliminar" data-i="' + i + '">×</button>' +
+            '</div>';
+          carritoItems.appendChild(div);
+        });
+
+        carritoItems.querySelectorAll(".carrito-item-eliminar").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            carrito.splice(parseInt(btn.dataset.i), 1);
+            renderCarrito(); badge();
+          });
+        });
+
+        const total = carrito.reduce(function (a, it) { return a + it.precio * it.cantidad; }, 0);
+        carritoTotal.textContent = "€ " + total.toFixed(2);
+      }
+
+      function badge() {
+        const n = carrito.reduce(function (a, it) { return a + it.cantidad; }, 0);
+        carritoBadge.textContent = n;
+        carritoBadge.classList.toggle("visible", n > 0);
+      }
+
+      document.getElementById("btn-add-carrito").addEventListener("click", function () {
+        const ex = carrito.find(function (i) { return i.nombre === "S.E.E.D Kit"; });
+        if (ex) { ex.cantidad += cantidad; } else { carrito.push({ nombre: "S.E.E.D Kit", precio: PRECIO, cantidad: cantidad }); }
+        renderCarrito(); badge(); abrirCarrito();
+      });
+
+      document.getElementById("btn-checkout").addEventListener("click", function () {
+        if (carrito.length > 0) { cerrarCarrito(); comprar(); }
+      });
+
+      renderCarrito();
+
+
+      /* ---- 6. EFECTO FUCSIA AL COMPRAR ---- */
+      function comprar() {
+        const btn = document.getElementById("btn-comprar");
+        btn.textContent = "Acquisition Confirmed.";
+        btn.classList.add("confirmado");
+        /* Añade .comprando al body → el CSS pone en fucsia solo
+           .producto-zona y .detalles-zona, nunca los modales */
+        document.body.classList.add("comprando");
+        setTimeout(function () {
+          document.body.classList.remove("comprando");
+          btn.classList.remove("confirmado");
+          btn.innerHTML = "Acquire S.E.E.D — € <span id='precio-total'>" +
+            (PRECIO * cantidad).toFixed(2) + "</span>";
+        }, 1000);
+      }
+
+      document.getElementById("btn-comprar").addEventListener("click", comprar);
+
+
+      /* ---- 7. MODALES DE SALIDA (doble confirmación) ---- */
+      const modal1 = document.getElementById("modal-salida");
+      const modal2 = document.getElementById("modal-salida-2");
+      let intentandoSalir = false;
+      let urlDestino = null;
+
+      /* Intercepta clicks en enlaces que salgan de tienda.html */
+      document.querySelectorAll("a[href]").forEach(function (a) {
+        if (!a.href.includes("tienda.html")) {
+          a.addEventListener("click", function (e) {
+            if (!intentandoSalir) {
+              e.preventDefault();
+              urlDestino = a.href;
+              modal1.classList.add("abierto");
+            }
+          });
+        }
+      });
+
+      /* Intercepta cierre / atrás del navegador */
+      window.addEventListener("beforeunload", function (e) {
+        if (!intentandoSalir) { e.preventDefault(); e.returnValue = ""; }
+      });
+
+      /* Modal 1: quedarse */
+      document.getElementById("btn-quedarse").addEventListener("click", function () {
+        modal1.classList.remove("abierto"); urlDestino = null;
+      });
+      /* Modal 1: "leave anyway" → abre modal 2 */
+      document.getElementById("btn-salir-igual").addEventListener("click", function () {
+        modal1.classList.remove("abierto");
+        modal2.classList.add("abierto");
+      });
+      /* Modal 2: quedarse */
+      document.getElementById("btn-quedarse-2").addEventListener("click", function () {
+        modal2.classList.remove("abierto"); urlDestino = null;
+      });
+      /* Modal 2: salir definitivamente */
+      document.getElementById("btn-salir-definitivo").addEventListener("click", function () {
+        intentandoSalir = true;
+        modal2.classList.remove("abierto");
+        if (urlDestino) { window.location.href = urlDestino; } else { history.back(); }
+      });
+
+    </script>
+
+  </body>
+</html>

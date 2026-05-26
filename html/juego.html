@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eden Systems — Simulation</title>
+
+    <link rel="stylesheet" href="https://use.typekit.net/int7qyn.css" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="../css/estilos.css" rel="stylesheet" />
+
+    <style>
+      body {
+        background-color: var(--crema);
+        padding-top: 65px;
+        overflow-x: hidden;
+      }
+
+      /* ================================================================
+         CABECERA
+      ================================================================ */
+      .sim-header {
+        padding: 2rem 0 1rem;
+        border-bottom: 1px solid rgba(28,39,40,0.1);
+      }
+      .sim-supertitulo {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.25em;
+        color: var(--texto);
+        opacity: 0.35;
+        text-transform: uppercase;
+        margin-bottom: 0.2rem;
+      }
+      .sim-nombre {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 1.4rem;
+        color: var(--texto);
+        margin-bottom: 0;
+      }
+      .sim-estado-barra {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin-top: 0.8rem;
+        padding-top: 0.6rem;
+        border-top: 1px solid rgba(28,39,40,0.07);
+      }
+      .sim-dato {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        letter-spacing: 0.06em;
+        opacity: 0.55;
+      }
+      .sim-dato span           { color: var(--texto); opacity: 1; }
+      .sim-dato.critico span   { color: var(--hover); }
+      .sim-dato.optimo  span   { color: #5a9a6a; }
+
+      /* ================================================================
+         ZONA PRINCIPAL
+      ================================================================ */
+      .sim-zona { padding: 2rem 0 3rem; }
+
+      /* ================================================================
+         GRID BINARIO
+         Todo el texto binario es ROSA (color: var(--hover)).
+         Los dígitos activos (forman el árbol) tienen fondo fucsia
+         y texto blanco, para que resalten sobre el rosa.
+      ================================================================ */
+      .binario-contenedor {
+        font-family: "nitti-typewriter", "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        letter-spacing: 0.07em;
+        color: var(--hover);          /* TODO el binario en rosa/fucsia */
+        user-select: none;
+        position: relative;
+      }
+      .bin-fila {
+        display: block;
+        white-space: pre;
+      }
+      .bin-d {
+        display: inline-block;
+        min-width: 0.72em;
+        text-align: center;
+        transition: background-color 0.15s, color 0.15s;
+      }
+      /* Dígito activo: fondo fucsia sólido, texto blanco */
+      .bin-d.activo {
+        background-color: var(--hover);
+        color: #ffffff;
+      }
+      /* Flash al cambiar */
+      @keyframes flash {
+        0%   { opacity: 0.2; }
+        100% { opacity: 1;   }
+      }
+      .bin-d.flash { animation: flash 0.18s ease; }
+
+      /* Pantalla de muerte */
+      .estado-muerte {
+        display: none;
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: rgba(255,255,245,0.93);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        padding: 2rem;
+        z-index: 10;
+      }
+      .estado-muerte.visible { display: flex; }
+      .muerte-titulo {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 1rem;
+        color: var(--hover);
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.08em;
+      }
+      .muerte-texto {
+        font-family: var(--nitti);
+        font-size: 10px;
+        color: var(--texto-suave);
+        line-height: 1.9;
+        margin-bottom: 1.5rem;
+      }
+      .btn-reiniciar {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        color: var(--texto);
+        background: none;
+        border: none;
+        border-bottom: 1px solid rgba(28,39,40,0.3);
+        padding: 0.1rem 0;
+        cursor: pointer;
+        transition: color 0.2s, border-color 0.2s;
+      }
+      .btn-reiniciar:hover { color: var(--hover); border-color: var(--hover); }
+
+      /* ---- PANTALLA DE VICTORIA ---- */
+      /* Fondo completamente fucsia — toda la grid "infectada" */
+      .estado-victoria {
+        display: none;
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: var(--hover);   /* Fucsia sólido */
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        padding: 2rem;
+        z-index: 10;
+        animation: infeccion-entrada 0.8s ease;
+      }
+      /* La pantalla de victoria "entra" expandiéndose desde el centro */
+      @keyframes infeccion-entrada {
+        0%   { opacity: 0; transform: scale(0.95); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      .estado-victoria.visible { display: flex; }
+
+      /* Código binario decorativo arriba — igual que el proyecto físico */
+      .victoria-codigo {
+        font-family: "nitti-typewriter", "Courier New", monospace;
+        font-size: 8px;
+        color: rgba(255,255,255,0.3);
+        letter-spacing: 0.08em;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        max-width: 320px;
+        word-break: break-all;
+      }
+      .victoria-titulo {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 1.4rem;
+        color: #ffffff;
+        letter-spacing: 0.12em;
+        margin-bottom: 0.8rem;
+      }
+      .victoria-texto {
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: rgba(255,255,255,0.7);
+        line-height: 1.9;
+        margin-bottom: 2rem;
+      }
+      /* El botón de reiniciar en la victoria es blanco sobre fucsia */
+      .estado-victoria .btn-reiniciar {
+        color: rgba(255,255,255,0.6);
+        border-bottom-color: rgba(255,255,255,0.3);
+      }
+      .estado-victoria .btn-reiniciar:hover {
+        color: #ffffff;
+        border-bottom-color: #ffffff;
+      }
+
+      /* ================================================================
+         PANEL LATERAL
+      ================================================================ */
+      .sim-divisor {
+        border-left: 1px solid rgba(28,39,40,0.1);
+        padding-left: 2rem;
+      }
+      .panel-titulo {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: var(--texto);
+        opacity: 0.35;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        display: block;
+      }
+      .barra-salud-label {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        margin-bottom: 0.3rem;
+      }
+      .barra-salud-wrap {
+        height: 3px;
+        background-color: rgba(28,39,40,0.1);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+      }
+      .barra-salud-fill {
+        height: 100%;
+        background-color: var(--texto);
+        transition: width 0.4s ease, background-color 0.3s;
+      }
+      .barra-salud-fill.critico { background-color: var(--hover); }
+
+      .estadistica {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 0.4rem 0;
+        border-bottom: 1px solid rgba(28,39,40,0.06);
+      }
+      .estadistica:last-of-type { border-bottom: none; }
+      .estadistica-label {
+        font-family: var(--nitti);
+        font-size: 10px;
+        color: var(--texto-suave);
+        opacity: 0.55;
+      }
+      .estadistica-valor {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 0.8rem;
+        color: var(--texto);
+        transition: color 0.3s;
+      }
+      .estadistica-valor.neg { color: var(--hover); }
+      .estadistica-valor.pos { color: #5a9a6a; }
+
+      .acciones-titulo {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: var(--texto);
+        opacity: 0.35;
+        text-transform: uppercase;
+        margin: 1.5rem 0 0.8rem;
+        display: block;
+      }
+      .btn-accion {
+        display: block;
+        width: 100%;
+        padding: 0.65rem 0.9rem;
+        margin-bottom: 0.5rem;
+        background-color: transparent;
+        color: var(--texto);
+        border: 1px solid rgba(28,39,40,0.18);
+        font-family: var(--nitti);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-accion:hover    { border-color: var(--texto); }
+      .btn-accion.principal {
+        background-color: var(--texto);
+        color: var(--crema);
+        border-color: var(--texto);
+      }
+      .btn-accion.principal:hover { background-color: var(--hover); border-color: var(--hover); }
+      .btn-accion:disabled { opacity: 0.35; cursor: not-allowed; }
+      .btn-sub {
+        display: block;
+        font-size: 8px;
+        opacity: 0.45;
+        margin-top: 0.12rem;
+      }
+      .cooldown-barra {
+        position: absolute;
+        bottom: 0; left: 0;
+        height: 2px;
+        background-color: var(--hover);
+        width: 0%;
+      }
+
+      .log-contenedor {
+        margin-top: 1.5rem;
+        border-top: 1px solid rgba(28,39,40,0.08);
+        padding-top: 0.8rem;
+        max-height: 140px;
+        overflow-y: auto;
+      }
+      .log-titulo {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: var(--texto);
+        opacity: 0.3;
+        text-transform: uppercase;
+        margin-bottom: 0.6rem;
+        display: block;
+      }
+      .log-entrada {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.45;
+        line-height: 1.7;
+      }
+      .log-entrada.reciente { opacity: 0.9; color: var(--texto); }
+      .log-entrada.neg      { color: var(--hover); opacity: 0.8; }
+      .log-entrada.pos      { color: #5a9a6a; opacity: 0.8; }
+
+      /* ================================================================
+         PANTALLA DE INTRODUCCIÓN
+         Capa semitransparente sobre el juego que explica las reglas.
+         Se cierra al pulsar el botón de inicio.
+      ================================================================ */
+      .intro-overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        /* Fondo semitransparente — deja ver el juego detrás */
+        background-color: rgba(255, 255, 245, 0.88);
+        backdrop-filter: blur(2px);
+        z-index: 800;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0 8vw;
+        transition: opacity 0.5s ease;
+      }
+      .intro-overlay.cerrando { opacity: 0; pointer-events: none; }
+
+      .intro-caja {
+        max-width: 420px;
+        text-align: right;
+      }
+      .intro-codigo {
+        font-family: var(--nitti);
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        color: var(--hover);
+        opacity: 0.5;
+        margin-bottom: 2rem;
+        display: block;
+      }
+      .intro-titulo {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: clamp(1.4rem, 3vw, 2.2rem);
+        color: var(--texto);
+        line-height: 1.2;
+        margin-bottom: 1rem;
+      }
+      .intro-linea {
+        width: 40px;
+        height: 1px;
+        background-color: var(--texto);
+        opacity: 0.15;
+        margin: 1rem 0 1rem auto;
+      }
+      .intro-texto {
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto-suave);
+        line-height: 1.9;
+        margin-bottom: 0.8rem;
+      }
+      /* Instrucciones en formato técnico */
+      .intro-instruccion {
+        font-family: var(--nitti);
+        font-size: 10px;
+        color: var(--texto-suave);
+        line-height: 1.8;
+        text-align: right;
+        margin-bottom: 2rem;
+        border-top: 1px solid rgba(28,39,40,0.08);
+        border-bottom: 1px solid rgba(28,39,40,0.08);
+        padding: 0.8rem 0;
+      }
+      .intro-instruccion em {
+        font-style: normal;
+        color: var(--hover);
+      }
+      .intro-aviso {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.4;
+        margin-bottom: 1.5rem;
+        line-height: 1.7;
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg fixed-top" id="navPrincipal">
+      <div class="container">
+        <a class="navbar-brand" href="../index.html">EDEN SYSTEMS</a>
+        <button class="navbar-toggler" type="button"
+          data-bs-toggle="collapse" data-bs-target="#menuResponsivo"
+          aria-controls="menuResponsivo" aria-expanded="false" aria-label="Abrir menú">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="menuResponsivo">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#productos">Products</a>
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#sobre-nosotros">About</a>
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#newsletter">Subscribe</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+
+    <!-- ============================================================
+         PANTALLA DE INTRODUCCIÓN (capa semitransparente)
+         El juego ya está corriendo detrás.
+    ============================================================ -->
+    <div class="intro-overlay" id="intro-overlay">
+      <div class="intro-caja">
+        <span class="intro-codigo">EDEN SYSTEMS · ENV-SIM v2.4.1 · BETA</span>
+        <h2 class="intro-titulo">
+          A tree is growing<br />in the system.
+        </h2>
+        <div class="intro-linea"></div>
+        <p class="intro-texto">
+          The binary field represents the current state of a simulated
+          natural environment. The highlighted nodes form the tree's
+          branch structure. Without intervention, the system will collapse.
+        </p>
+        <div class="intro-instruccion">
+          The tree <em>decays</em> automatically every second.<br />
+          Use the controls to <em>upload data</em> and keep it alive.<br />
+          If it dies, the simulation resets.
+        </div>
+        <p class="intro-aviso">
+          Eden Systems holds no liability for emotional attachment<br />
+          to simulated organic entities.
+        </p>
+        <!-- Botón de inicio — cierra la intro con animación -->
+        <button class="btn-eden" id="btn-iniciar-sim">
+          Initialize simulation →
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         CABECERA
+    ============================================================ -->
+    <div class="container">
+      <div class="sim-header">
+        <div class="row align-items-end">
+          <div class="col">
+            <p class="sim-supertitulo">Eden Systems · Environmental Simulation</p>
+            <h1 class="sim-nombre">S.E.E.D Simulation</h1>
+          </div>
+          <div class="col-auto text-end">
+            <p class="sim-dato" style="margin:0; font-size:9px; opacity:0.3;">
+              <span id="fecha-sim"></span>
+            </p>
+          </div>
+        </div>
+        <div class="sim-estado-barra">
+          <div class="sim-dato" id="dato-co2">CO₂ &nbsp;<span id="val-co2">412ppm</span></div>
+          <div class="sim-dato" id="dato-o2">O₂ Sim &nbsp;<span id="val-o2">21.0%</span></div>
+          <div class="sim-dato" id="dato-temp">Dome &nbsp;<span id="val-temp">22.4°C</span></div>
+          <div class="sim-dato" id="dato-salud">Health &nbsp;<span id="val-salud">100%</span></div>
+          <div class="sim-dato">Cycle &nbsp;<span id="val-ciclo">001</span></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         GRID BINARIO + PANEL
+    ============================================================ -->
+    <div class="container-fluid px-3 px-lg-4">
+      <div class="sim-zona">
+        <div class="row g-0">
+
+          <!-- GRID — ocupa más espacio (col-lg-9) -->
+          <div class="col-lg-9 col-md-8">
+            <div style="position:relative">
+              <div class="binario-contenedor" id="binario-contenedor"></div>
+              <div class="estado-muerte" id="estado-muerte">
+                <p class="muerte-titulo">SYSTEM FAILURE</p>
+                <p class="muerte-texto">
+                  The simulated environment has collapsed.<br />
+                  Organic backup protocols unavailable.<br />
+                  All branch data: corrupted.
+                </p>
+                <button class="btn-reiniciar" id="btn-reiniciar">
+                  Reinitialize simulation →
+                </button>
+              </div>
+
+              <!-- Victoria: toda la grid infectada de fucsia -->
+              <div class="estado-victoria" id="estado-victoria">
+                <p class="victoria-codigo" id="victoria-codigo"></p>
+                <p class="victoria-titulo">TOTAL INFECTION</p>
+                <p class="victoria-texto">
+                  The system has been fully colonized.<br />
+                  Organic data has overwritten all synthetic nodes.<br />
+                  Eden Systems cannot contain this growth.
+                </p>
+                <button class="btn-reiniciar" id="btn-reiniciar-victoria">
+                  Reset simulation →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL -->
+          <div class="col-lg-3 col-md-4">
+            <div class="sim-divisor">
+              <span class="panel-titulo">System Monitor</span>
+
+              <div class="barra-salud-label">
+                <span>Branch Integrity</span>
+                <span id="salud-pct">100%</span>
+              </div>
+              <div class="barra-salud-wrap">
+                <div class="barra-salud-fill" id="barra-salud" style="width:100%"></div>
+              </div>
+
+              <div class="estadistica">
+                <span class="estadistica-label">Active nodes</span>
+                <span class="estadistica-valor" id="stat-nodos">—</span>
+              </div>
+              <div class="estadistica">
+                <span class="estadistica-label">Branch depth</span>
+                <span class="estadistica-valor" id="stat-depth">—</span>
+              </div>
+              <div class="estadistica">
+                <span class="estadistica-label">Growth index</span>
+                <span class="estadistica-valor" id="stat-crecimiento">—</span>
+              </div>
+              <div class="estadistica">
+                <span class="estadistica-label">Decay rate / s</span>
+                <span class="estadistica-valor" id="stat-decay">—</span>
+              </div>
+
+              <span class="acciones-titulo">User Actions</span>
+
+              <button class="btn-accion principal" id="btn-upload" onclick="accion('upload')">
+                ↑ Upload Environmental Data
+                <span class="btn-sub">Inject photosynthesis packet (+15%)</span>
+                <div class="cooldown-barra" id="cd-upload"></div>
+              </button>
+
+              <button class="btn-accion" id="btn-co2" onclick="accion('co2')">
+                ◈ Optimize CO₂ Filters
+                <span class="btn-sub">Recalibrate atmosphere (+8%)</span>
+                <div class="cooldown-barra" id="cd-co2"></div>
+              </button>
+
+              <button class="btn-accion" id="btn-luz" onclick="accion('luz')">
+                ○ Emergency Sunlight Override
+                <span class="btn-sub">ChromaAtmos™ bypass (+25%, 15s cd)</span>
+                <div class="cooldown-barra" id="cd-luz"></div>
+              </button>
+
+              <div class="log-contenedor">
+                <span class="log-titulo">System Log</span>
+                <div id="log-lista"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    /* ================================================================
+       SIMULACIÓN — árbol ramificado con código binario en rosa
+    ================================================================
+
+       CÓMO FUNCIONA EL ÁRBOL:
+       Se genera algorítmicamente como un árbol fractal de ramas.
+       Partiendo del tronco central (base, columna central), el algoritmo
+       crece hacia arriba dividiendo en ramas, sub-ramas y brotes.
+       Cada nodo es una coordenada [fila, col] en la cuadrícula.
+
+       SALUD Y DECAIMIENTO:
+       - La salud va de 0 a 100.
+       - Cada ciclo (cada 800ms) la salud baja ~2-3 puntos.
+       - Los nodos se desactivan desde los extremos de las ramas
+         hacia el centro — las puntas mueren primero.
+       - Los botones del usuario recuperan salud.
+
+       VELOCIDAD:
+       - Ciclo: 800ms (antes 2000ms) — mucho más tenso.
+       - Los dígitos del fondo cambian un 30% por ciclo (antes 15%).
+    ================================================================ */
+
+      /* ---- TAMAÑO DE LA CUADRÍCULA ---- */
+      const FILAS = 32;
+      const COLS  = 52;   /* Más columnas para aprovechar el espacio extra */
+
+      /* ---- GENERADOR DE ÁRBOL RAMIFICADO ---- */
+      /* Genera las coordenadas de las ramas usando un algoritmo recursivo.
+         Cada rama crece hacia arriba y puede bifurcarse.
+         El resultado es un Set de strings "fila,col". */
+      function generarArbol() {
+        const nodos = [];         /* Lista ordenada: base → puntas */
+        const visitados = new Set();
+
+        /* Tronco principal — desde la base hasta el primer tercio */
+        const centroCol = Math.floor(COLS / 2);
+        const baseRow   = FILAS - 1;
+        const troncoCols = [-1, 0, 1];   /* El tronco tiene 3 columnas de ancho */
+
+        for (let f = baseRow; f >= Math.floor(FILAS * 0.6); f--) {
+          for (const dc of troncoCols) {
+            const col = centroCol + dc;
+            const clave = f + "," + col;
+            if (!visitados.has(clave)) {
+              visitados.add(clave);
+              nodos.push([f, col]);
+            }
+          }
+        }
+
+        /* Función recursiva que crece una rama */
+        /* params: filaActual, colActual, dirección (en columnas), longitud máxima, nivel de profundidad */
+        function crecerRama(fila, col, dirCol, longMax, nivel) {
+          if (nivel > 6 || longMax <= 0) return;
+          if (fila < 0 || col < 0 || col >= COLS) return;
+
+          /* Añadir el nodo actual */
+          const clave = fila + "," + col;
+          if (!visitados.has(clave)) {
+            visitados.add(clave);
+            nodos.push([fila, col]);
+          }
+
+          /* A veces añadimos un pixel adyacente para que las ramas tengan grosor */
+          if (nivel <= 2) {
+            const clave2 = fila + "," + (col + (dirCol >= 0 ? 1 : -1));
+            if (!visitados.has(clave2) && col + (dirCol >= 0 ? 1 : -1) >= 0
+                && col + (dirCol >= 0 ? 1 : -1) < COLS) {
+              visitados.add(clave2);
+              nodos.push([fila, col + (dirCol >= 0 ? 1 : -1)]);
+            }
+          }
+
+          /* Continuar la rama hacia arriba */
+          const siguienteF   = fila - 1;
+          const siguienteCol = col + dirCol;
+
+          /* Variación aleatoria en la dirección */
+          const variacion = Math.random() < 0.3 ? (Math.random() < 0.5 ? 1 : -1) : 0;
+          const nuevaDirCol = Math.max(-2, Math.min(2, dirCol + variacion));
+
+          crecerRama(siguienteF, siguienteCol + variacion, nuevaDirCol, longMax - 1, nivel);
+
+          /* Bifurcación: a cierta probabilidad la rama se divide en dos */
+          const probBifurcacion = nivel <= 2 ? 0.7 : (nivel <= 4 ? 0.45 : 0.2);
+          if (Math.random() < probBifurcacion && longMax > 3) {
+            const nuevaDir = dirCol + (Math.random() < 0.5 ? 2 : -2);
+            crecerRama(siguienteF, col, Math.max(-3, Math.min(3, nuevaDir)),
+                       Math.floor(longMax * 0.65), nivel + 1);
+          }
+        }
+
+        /* Rama principal izquierda desde la cima del tronco */
+        const cimaTronco = Math.floor(FILAS * 0.6);
+        crecerRama(cimaTronco, centroCol - 1, -1, Math.floor(FILAS * 0.55), 0);
+        /* Rama principal derecha */
+        crecerRama(cimaTronco, centroCol + 1,  1, Math.floor(FILAS * 0.55), 0);
+        /* Rama central hacia arriba */
+        crecerRama(cimaTronco, centroCol,      0, Math.floor(FILAS * 0.5),  1);
+
+        return nodos;
+      }
+
+      /* Generamos el árbol una vez al arrancar */
+      const MASCARA_ARBOL = generarArbol();
+      const TOTAL_NODOS   = MASCARA_ARBOL.length;
+      /* Set para búsqueda rápida */
+      const SET_ARBOL = new Set(MASCARA_ARBOL.map(n => n[0] + "," + n[1]));
+
+
+      /* ---- ESTADO DEL JUEGO ---- */
+      let salud       = 100;
+      let ciclo       = 1;
+      let jugando     = true;
+      let grid        = [];
+      let nodosActivos = new Set();
+
+      /* Cooldowns en ms */
+      const CDS = { upload: 3500, co2: 7000, luz: 14000 };
+      const cdActivo = { upload: false, co2: false, luz: false };
+
+      /* ---- INFECCIÓN ----
+         Cuando la salud está al 100% durante ciclos consecutivos,
+         la infección avanza: los nodos fuera del árbol se van activando
+         desde el árbol hacia fuera, llenando toda la grid de fucsia.
+         ciclosAl100: contador de ciclos consecutivos con salud = 100.
+         nodosInfectados: Set de nodos fuera del árbol que ya son fucsia. */
+      let ciclosAl100    = 0;
+      let nodosInfectados = new Set();   /* nodos fuera del árbol contagiados */
+      let victoriaIniciada = false;
+
+
+      /* ---- INICIALIZAR ---- */
+      function inicializar() {
+        /* Grid aleatoria */
+        grid = [];
+        for (let f = 0; f < FILAS; f++) {
+          grid[f] = [];
+          for (let c = 0; c < COLS; c++) {
+            grid[f][c] = Math.random() > 0.5 ? 1 : 0;
+          }
+        }
+        salud = 100;
+        ciclo = 1;
+        jugando = true;
+        /* Todos los nodos del árbol activos al inicio */
+        nodosActivos = new Set(MASCARA_ARBOL.map(n => n[0] + "," + n[1]));
+
+        document.getElementById("estado-muerte").classList.remove("visible");
+        document.getElementById("estado-victoria").classList.remove("visible");
+        ciclosAl100      = 0;
+        nodosInfectados  = new Set();
+        victoriaIniciada = false;
+        render();
+        actualizarPanel();
+        log("Simulation initialized. Branch network loaded.", "pos");
+        log("Active nodes: " + TOTAL_NODOS + ".", "pos");
+      }
+
+
+      /* ---- RENDER ---- */
+      function render() {
+        const cont = document.getElementById("binario-contenedor");
+        let html = "";
+        for (let f = 0; f < FILAS; f++) {
+          html += '<span class="bin-fila">';
+          for (let c = 0; c < COLS; c++) {
+            const clave   = f + "," + c;
+            /* Un dígito es fucsia si es nodo activo del árbol O si está infectado */
+            const activo  = nodosActivos.has(clave) || nodosInfectados.has(clave);
+            html += '<span class="bin-d' + (activo ? ' activo' : '') + '">'
+                  + grid[f][c] + '</span>';
+          }
+          html += '</span>\n';
+        }
+        cont.innerHTML = html;
+      }
+
+
+      /* ---- CICLO DE DECAIMIENTO (cada 800ms) ---- */
+      let co2 = 412, o2 = 21.0, temp = 22.4;
+
+      function cicloDecaimiento() {
+        if (!jugando) return;
+        ciclo++;
+
+        /* Cambiar ~30% de los dígitos del fondo — más actividad visual */
+        const nCambios = Math.floor(FILAS * COLS * 0.3);
+        for (let i = 0; i < nCambios; i++) {
+          grid[Math.floor(Math.random() * FILAS)][Math.floor(Math.random() * COLS)] ^= 1;
+        }
+
+        /* Decaimiento de la salud — más agresivo */
+        const decay = 2.2 + Math.random() * 2;
+        salud = Math.max(0, salud - decay);
+
+        /* Actualizar nodos activos */
+        actualizarRamas();
+
+        /* Datos ambientales */
+        co2  += (salud < 50 ? 1.2 : -0.4) + (Math.random() - 0.4) * 0.6;
+        co2   = Math.max(380, Math.min(620, co2));
+        o2   += (salud > 60 ? 0.06 : -0.1) + (Math.random() - 0.5) * 0.05;
+        o2    = Math.max(14, Math.min(23, o2));
+        temp += (Math.random() - 0.48) * 0.4;
+        temp  = Math.max(18, Math.min(32, temp));
+
+        document.getElementById("val-co2").textContent  = Math.round(co2) + "ppm";
+        document.getElementById("val-o2").textContent   = o2.toFixed(1) + "%";
+        document.getElementById("val-temp").textContent = temp.toFixed(1) + "°C";
+        document.getElementById("dato-co2").classList.toggle("critico", co2 > 520);
+
+        render();
+        actualizarPanel();
+
+        /* Logs ocasionales */
+        if (ciclo % 6 === 0) {
+          const msgs = [
+            ["Atmospheric pressure: nominal.", ""],
+            ["Branch node decay detected.", "neg"],
+            ["CO₂ absorption rate: declining.", "neg"],
+            ["RoboSparrow™ nest data: stable.", ""],
+            ["ChromaAtmos™ blue channel: recalibrating.", ""],
+            ["Unregulated growth detected in sector 3.", "neg"],
+            ["Soil bacteria containment: 99.6%.", ""],
+          ];
+          const m = msgs[Math.floor(Math.random() * msgs.length)];
+          log(m[0], m[1]);
+        }
+
+        /* ---- INFECCIÓN ----
+           Si la salud está al 100%, cada ciclo se "contagian" algunos nodos
+           adyacentes al árbol (y luego a los ya infectados), extendiéndose
+           como una mancha desde las ramas hacia toda la grid.
+           Cuando toda la grid está infectada, se muestra la victoria. */
+        if (salud >= 100) {
+          ciclosAl100++;
+
+          /* A partir del ciclo 2 al 100%, empieza la infección */
+          if (ciclosAl100 >= 2 && !victoriaIniciada) {
+            /* Construir el conjunto de "fuente" = árbol activo + ya infectados */
+            const fuente = new Set([...nodosActivos, ...nodosInfectados]);
+
+            /* Candidatos: vecinos de la fuente que no estén en ella */
+            const candidatos = [];
+            fuente.forEach(function (clave) {
+              const [f, c] = clave.split(",").map(Number);
+              [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function([df,dc]) {
+                const nf = f + df, nc = c + dc;
+                if (nf >= 0 && nf < FILAS && nc >= 0 && nc < COLS) {
+                  const nk = nf + "," + nc;
+                  if (!fuente.has(nk)) candidatos.push(nk);
+                }
+              });
+            });
+
+            /* Infectar entre 3 y 8 nodos nuevos por ciclo */
+            const porInfectar = Math.min(candidatos.length, 3 + Math.floor(Math.random() * 6));
+            for (let i = 0; i < porInfectar; i++) {
+              const idx = Math.floor(Math.random() * candidatos.length);
+              nodosInfectados.add(candidatos[idx]);
+              candidatos.splice(idx, 1);
+              if (!candidatos.length) break;
+            }
+
+            /* Comprobar si toda la grid está infectada */
+            const totalGrid = FILAS * COLS;
+            const totalFucsia = nodosActivos.size + nodosInfectados.size;
+
+            if (totalFucsia >= totalGrid * 0.98) {
+              /* Victoria — toda la grid fucsia */
+              victoriaIniciada = true;
+              jugando = false;
+
+              /* Generar código binario decorativo para la pantalla de victoria */
+              let binDeco = "";
+              for (let i = 0; i < 128; i++) binDeco += (Math.random() > 0.5 ? "1" : "0");
+              document.getElementById("victoria-codigo").textContent = binDeco;
+
+              document.getElementById("estado-victoria").classList.add("visible");
+              log("INFECTION COMPLETE — Total grid colonization achieved.", "pos");
+            } else if (ciclo % 4 === 0) {
+              log("Warning: uncontrolled growth spreading beyond branch network.", "neg");
+            }
+          }
+        } else {
+          /* Si la salud cae de 100, se detiene la infección y retrocede */
+          ciclosAl100 = 0;
+          if (nodosInfectados.size > 0) {
+            /* Retirar algunos nodos infectados por ciclo */
+            const arr = Array.from(nodosInfectados);
+            const retirar = Math.min(arr.length, 5 + Math.floor(Math.random() * 5));
+            for (let i = 0; i < retirar; i++) {
+              nodosInfectados.delete(arr[Math.floor(Math.random() * arr.length)]);
+            }
+          }
+        }
+
+        if (salud <= 0) {
+          salud = 0;
+          jugando = false;
+          document.getElementById("estado-muerte").classList.add("visible");
+          log("CRITICAL FAILURE — All branch nodes offline.", "neg");
+        }
+      }
+
+
+      /* ---- ACTUALIZAR RAMAS SEGÚN SALUD ---- */
+      /* Los nodos se desactivan desde las PUNTAS hacia el tronco.
+         La máscara está ordenada base→puntas, así que desactivamos
+         de atrás hacia adelante (las puntas están al final del array). */
+      function actualizarRamas() {
+        const deseados = Math.round((salud / 100) * TOTAL_NODOS);
+        const ahora    = nodosActivos.size;
+
+        if (deseados < ahora) {
+          /* Desactivar desde las puntas (final del array) */
+          let n = ahora - deseados;
+          for (let i = MASCARA_ARBOL.length - 1; i >= 0 && n > 0; i--) {
+            const k = MASCARA_ARBOL[i][0] + "," + MASCARA_ARBOL[i][1];
+            if (nodosActivos.has(k)) { nodosActivos.delete(k); n--; }
+          }
+        } else if (deseados > ahora) {
+          /* Reactivar desde la base hacia las puntas */
+          let n = deseados - ahora;
+          for (let i = 0; i < MASCARA_ARBOL.length && n > 0; i++) {
+            const k = MASCARA_ARBOL[i][0] + "," + MASCARA_ARBOL[i][1];
+            if (!nodosActivos.has(k)) { nodosActivos.add(k); n--; }
+          }
+        }
+      }
+
+
+      /* ---- PANEL ---- */
+      function actualizarPanel() {
+        const pct = Math.round(salud);
+        const barra = document.getElementById("barra-salud");
+        barra.style.width = pct + "%";
+        barra.classList.toggle("critico", pct < 30);
+        document.getElementById("salud-pct").textContent = pct + "%";
+        document.getElementById("val-salud").textContent = pct + "%";
+        const ds = document.getElementById("dato-salud");
+        ds.className = "sim-dato" + (pct < 30 ? " critico" : (pct > 70 ? " optimo" : ""));
+        document.getElementById("stat-nodos").textContent       = nodosActivos.size;
+        document.getElementById("stat-depth").textContent       = Math.round(salud / 14) + " / 7";
+        document.getElementById("stat-crecimiento").textContent = salud > 60 ? "+0." + Math.floor(Math.random()*9+1) : "-0." + Math.floor(Math.random()*9+1);
+        document.getElementById("stat-decay").textContent       = (2.2 + Math.random() * 2).toFixed(1) + "%";
+        document.getElementById("val-ciclo").textContent        = String(ciclo).padStart(3, "0");
+      }
+
+
+      /* ---- ACCIONES DEL USUARIO ---- */
+      const cfgAcciones = {
+        upload: { boost: 15, msg: "Environmental data uploaded. Photosynthesis packet injected.", tipo: "pos" },
+        co2:   { boost: 8,  msg: "CO₂ filters optimized. Atmosphere recalibrated.",             tipo: "pos" },
+        luz:   { boost: 25, msg: "OVERRIDE: Emergency sunlight simulation activated.",           tipo: "pos" },
+      };
+
+      function accion(tipo) {
+        if (!jugando || cdActivo[tipo]) return;
+        const cfg = cfgAcciones[tipo];
+        salud = Math.min(100, salud + cfg.boost);
+        actualizarRamas();
+        render();
+        actualizarPanel();
+        log(cfg.msg, cfg.tipo);
+
+        cdActivo[tipo] = true;
+        const btn  = document.getElementById("btn-" + tipo);
+        const bara = document.getElementById("cd-" + tipo);
+        btn.disabled = true;
+        const dur   = CDS[tipo];
+        const start = Date.now();
+
+        (function tick() {
+          const t   = Date.now() - start;
+          const pct = Math.min(100, (t / dur) * 100);
+          bara.style.width = pct + "%";
+          if (t < dur) { requestAnimationFrame(tick); }
+          else {
+            bara.style.width = "0%";
+            btn.disabled = false;
+            cdActivo[tipo] = false;
+          }
+        })();
+      }
+      window.accion = accion;
+
+
+      /* ---- LOG ---- */
+      function log(msg, tipo) {
+        const lista = document.getElementById("log-lista");
+        const p = document.createElement("p");
+        p.className = "log-entrada reciente" + (tipo ? " " + tipo : "");
+        p.textContent = "> " + msg;
+        lista.insertBefore(p, lista.firstChild);
+        setTimeout(() => p.classList.remove("reciente"), 2500);
+        while (lista.children.length > 10) lista.removeChild(lista.lastChild);
+      }
+
+
+      /* ---- INTRO ---- */
+      document.getElementById("btn-iniciar-sim").addEventListener("click", function () {
+        const overlay = document.getElementById("intro-overlay");
+        overlay.classList.add("cerrando");
+        setTimeout(function () { overlay.style.display = "none"; }, 500);
+      });
+
+
+      /* ---- REINICIAR ---- */
+      document.getElementById("btn-reiniciar").addEventListener("click", inicializar);
+      document.getElementById("btn-reiniciar-victoria").addEventListener("click", inicializar);
+
+
+      /* ---- FECHA 2056 ---- */
+      const ahora = new Date();
+      const meses = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+      document.getElementById("fecha-sim").textContent =
+        String(ahora.getDate()).padStart(2,"0") + " " + meses[ahora.getMonth()] + " 2056";
+
+
+      /* ---- ARRANCAR ---- */
+      inicializar();
+      setInterval(cicloDecaimiento, 800);   /* 800ms — más tenso que los 2000ms anteriores */
+    </script>
+
+  </body>
+</html>

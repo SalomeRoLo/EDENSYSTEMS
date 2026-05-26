@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eden Systems — News Feed</title>
+
+    <link rel="stylesheet" href="https://use.typekit.net/int7qyn.css" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Estilos globales — subimos un nivel con ../ porque estamos en HTML/ -->
+    <link href="../css/estilos.css" rel="stylesheet" />
+
+    <style>
+      /* ============================================================
+         ESTILOS ESPECÍFICOS DEL NEWS FEED
+         Inspirados en la estética de noticias reales pero con
+         la capa corporativa de Eden Systems encima.
+      ============================================================ */
+
+      body { background-color: var(--crema); padding-top: 65px; }
+
+      /* ---- CABECERA DEL PERIÓDICO ---- */
+      .news-header {
+        border-bottom: 2px solid var(--texto);
+        padding: 2rem 0 1rem;
+        margin-bottom: 0.3rem;
+      }
+      .news-publicacion {
+        font-family: var(--nitti);
+        font-size: 9px;
+        letter-spacing: 0.15em;
+        color: var(--texto-suave);
+        opacity: 0.5;
+        text-align: right;
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+      /* Nombre del periódico — grande, Forma DJR */
+      .news-nombre {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: clamp(2rem, 6vw, 4rem);
+        color: var(--texto);
+        letter-spacing: -0.02em;
+        margin-bottom: 0;
+        line-height: 1;
+      }
+      .news-subtitulo-pub {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.45;
+        letter-spacing: 0.05em;
+        margin-top: 0.3rem;
+      }
+      /* Barra con fecha y edición — línea entre el nombre y las noticias */
+      .news-barra-fecha {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--texto);
+        border-bottom: 1px solid var(--texto);
+        padding: 0.3rem 0;
+        margin-top: 0.8rem;
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.6;
+        letter-spacing: 0.08em;
+      }
+
+      /* ---- ZONA DE NOTICIAS ---- */
+      .news-zona { padding: 3rem 0; }
+
+      /* Línea separadora entre noticias */
+      .news-separador {
+        border: none;
+        border-top: 1px solid rgba(28,39,40,0.12);
+        margin: 2.5rem 0;
+      }
+
+      /* ---- NOTICIA PRINCIPAL (la más grande, ocupa dos columnas) ---- */
+      .noticia-principal .noticia-categoria {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: var(--texto);
+        opacity: 0.4;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.8rem;
+      }
+      .noticia-principal .noticia-titular {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: clamp(1.4rem, 3vw, 2.2rem);
+        color: var(--texto);
+        line-height: 1.15;
+        margin-bottom: 1rem;
+        letter-spacing: -0.01em;
+      }
+      .noticia-principal .noticia-entradilla {
+        font-family: var(--nitti);
+        font-size: 13px;
+        color: var(--texto-suave);
+        line-height: 1.8;
+        margin-bottom: 1rem;
+        text-align: right;
+      }
+      /* Imagen de la noticia principal */
+      .noticia-imagen {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        margin-bottom: 0.5rem;
+        filter: grayscale(15%); /* Ligeramente desaturada — estética documental */
+      }
+      .noticia-imagen-pie {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.4;
+        text-align: right;
+        margin-bottom: 1.5rem;
+      }
+
+      /* ---- NOTICIAS SECUNDARIAS (columna derecha) ---- */
+      .noticia-secundaria {
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(28,39,40,0.1);
+      }
+      .noticia-secundaria:last-child { border-bottom: none; }
+      .noticia-secundaria .noticia-categoria {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 8px;
+        letter-spacing: 0.2em;
+        color: var(--texto);
+        opacity: 0.35;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      .noticia-secundaria .noticia-titular {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 1rem;
+        color: var(--texto);
+        line-height: 1.3;
+        margin-bottom: 0.5rem;
+      }
+      .noticia-secundaria .noticia-entradilla {
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto-suave);
+        line-height: 1.7;
+        text-align: right;
+      }
+      /* Pequeña imagen cuadrada en las secundarias */
+      .noticia-secundaria .noticia-imagen-sm {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        margin-bottom: 0.6rem;
+        filter: grayscale(15%);
+      }
+
+      /* Metadatos de la noticia — autor y fecha */
+      .noticia-meta {
+        font-family: var(--nitti);
+        font-size: 9px;
+        color: var(--texto-suave);
+        opacity: 0.4;
+        text-align: right;
+        margin-top: 0.5rem;
+        letter-spacing: 0.05em;
+      }
+
+      /* Enlace "Read more" al final de cada noticia */
+      .noticia-leer-mas {
+        font-family: var(--forma);
+        font-weight: 300;
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        color: var(--texto);
+        border-bottom: 1px solid rgba(28,39,40,0.2);
+        padding-bottom: 1px;
+        transition: color 0.2s, border-color 0.2s;
+        cursor: pointer;
+      }
+      .noticia-leer-mas:hover {
+        color: var(--hover);
+        border-bottom-color: var(--hover);
+      }
+
+      /* ---- TICKER DE NOTICIAS RÁPIDAS (parte inferior) ---- */
+      .ticker-zona {
+        border-top: 2px solid var(--texto);
+        border-bottom: 1px solid rgba(28,39,40,0.15);
+        padding: 0.5rem 0;
+        overflow: hidden;
+        background-color: var(--crema);
+        position: sticky;       /* Se queda pegado arriba al hacer scroll */
+        top: 65px;
+        z-index: 10;
+      }
+      .ticker-contenido {
+        display: flex;
+        gap: 0;
+        white-space: nowrap;
+        animation: ticker 30s linear infinite; /* Se desplaza de derecha a izquierda */
+      }
+      .ticker-item {
+        font-family: var(--nitti);
+        font-size: 10px;
+        color: var(--texto);
+        letter-spacing: 0.04em;
+        padding: 0 3rem;
+      }
+      /* Separador entre ítems del ticker */
+      .ticker-item::before {
+        content: "·";
+        margin-right: 3rem;
+        opacity: 0.3;
+      }
+      .ticker-item:first-child::before { content: ""; margin-right: 0; }
+      /* Animación: mueve el contenedor hacia la izquierda */
+      @keyframes ticker {
+        0%   { transform: translateX(100vw); }
+        100% { transform: translateX(-100%); }
+      }
+
+      /* ---- BANNER DE SUSCRIPCIÓN — entre noticias ---- */
+      .banner-suscripcion {
+        background: linear-gradient(135deg, var(--verde) 0%, var(--crema) 70%);
+        border: 1px solid rgba(28,39,40,0.1);
+        padding: 2rem;
+        text-align: right;
+        margin: 2rem 0;
+      }
+      .banner-suscripcion h3 {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 1rem;
+        color: var(--texto);
+        margin-bottom: 0.4rem;
+      }
+      .banner-suscripcion p {
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto-suave);
+        margin-bottom: 1rem;
+      }
+
+      /* ---- POPUPS ---- */
+      /* Cada popup es una capa fija encima de todo */
+      .popup {
+        position: fixed;
+        z-index: 5000;
+        background-color: var(--crema);
+        border: 1px solid rgba(28,39,40,0.15);
+        padding: 0;
+        max-width: 320px;
+        width: 85vw;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+        /* Oculto por defecto — JS los muestra uno a uno */
+        display: none;
+      }
+      .popup.visible { display: block; }
+
+      /* Imagen del popup — ocupa el ancho completo */
+      .popup-imagen {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        display: block;
+      }
+      /* Cuerpo del popup con texto */
+      .popup-cuerpo {
+        padding: 1rem 1.2rem 1.2rem;
+      }
+      .popup-titulo {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 0.85rem;
+        color: var(--texto);
+        margin-bottom: 0.4rem;
+        line-height: 1.3;
+      }
+      .popup-texto {
+        font-family: var(--nitti);
+        font-size: 10px;
+        color: var(--texto-suave);
+        line-height: 1.6;
+        margin-bottom: 0.8rem;
+      }
+      /* Botones del popup */
+      .popup-botones {
+        display: flex;
+        gap: 0.6rem;
+        justify-content: flex-end;
+      }
+      /* Botón principal — accede a la oferta (lleva a la página de calma si clickas mal) */
+      .popup-btn-si {
+        padding: 0.35rem 1rem;
+        background-color: var(--texto);
+        color: var(--crema);
+        border: none;
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: 0.65rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      .popup-btn-si:hover { background-color: var(--hover); }
+      /* Botón cerrar — pequeño, discreto, es el correcto para cerrar */
+      .popup-btn-cerrar {
+        padding: 0.35rem 0.8rem;
+        background: none;
+        color: var(--texto-suave);
+        border: 1px solid rgba(28,39,40,0.15);
+        font-family: var(--nitti);
+        font-size: 9px;
+        cursor: pointer;
+        opacity: 0.5;
+        transition: opacity 0.2s;
+      }
+      .popup-btn-cerrar:hover { opacity: 1; }
+
+      .popup.cerrando {
+        /* Flash fucsia en todo el popup antes de desaparecer */
+        background-color: var(--crema); /* mantiene el fondo */
+      }
+      .popup.cerrando .popup-titulo,
+      .popup.cerrando .popup-texto,
+      .popup.cerrando .popup-btn-cerrar {
+        color: var(--hover) !important;
+        border-color: var(--hover) !important;
+        transition: color 0.15s, border-color 0.15s !important;
+      }
+      /* Cada popup tiene un z-index propio para que no se tapen entre sí.
+         Los más bajos en pantalla tienen z-index mayor — así los botones
+         de cerrar siempre quedan accesibles encima del popup anterior. */
+      #popup-1 { top: 12vh;  left: 5vw;  z-index: 5001; }
+      #popup-2 { top: 15vh;  right: 4vw; z-index: 5002; }
+      #popup-3 { top: 38vh;  left: 8vw;  z-index: 5003; }
+      #popup-4 { top: 42vh;  right: 6vw; z-index: 5004; }
+      #popup-5 { top: 62vh;  left: 3vw;  z-index: 5005; }
+
+      /* ---- PÁGINA DE CALMA (se muestra si el usuario clicka mal) ---- */
+      .pagina-calma {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100vw; height: 100vh;
+        background: linear-gradient(135deg, var(--verde) 0%, var(--crema) 60%);
+        z-index: 9000;
+        display: none;          /* JS la muestra */
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem;
+      }
+      .pagina-calma.visible { display: flex; }
+
+      .calma-titulo {
+        font-family: var(--forma);
+        font-weight: 500;
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        color: var(--texto);
+        margin-bottom: 0.5rem;
+      }
+      .calma-subtitulo {
+        font-family: var(--nitti);
+        font-size: 13px;
+        color: var(--texto-suave);
+        margin-bottom: 3rem;
+        line-height: 1.8;
+      }
+
+      /* ---- ORB DE RESPIRACIÓN ---- */
+      /* Círculo que se expande y contrae para guiar la respiración */
+      .orb-contenedor {
+        position: relative;
+        width: 160px;
+        height: 160px;
+        margin: 0 auto 1.5rem;
+      }
+      .orb {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(228,231,176,0.9) 0%, rgba(228,231,176,0.3) 70%);
+        border: 1px solid rgba(28,39,40,0.12);
+        animation: respirar 6s ease-in-out infinite; /* 6 segundos por ciclo */
+      }
+      /* La animación simula inhalar (crece) y exhalar (encoge) */
+      @keyframes respirar {
+        0%, 100% { transform: scale(1);    opacity: 0.6; }
+        45%       { transform: scale(1.35); opacity: 1;   }
+        55%       { transform: scale(1.35); opacity: 1;   }
+      }
+      /* Texto que cambia entre "Inhale" y "Exhale" — lo gestiona JS */
+      .orb-texto {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: var(--nitti);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: var(--texto);
+        opacity: 0.5;
+        pointer-events: none;
+      }
+      .calma-instruccion {
+        font-family: var(--nitti);
+        font-size: 11px;
+        color: var(--texto-suave);
+        opacity: 0.5;
+        margin-bottom: 2.5rem;
+      }
+      /* Botón para volver al news feed desde la página de calma */
+      .calma-volver {
+        font-family: var(--nitti);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        color: var(--texto-suave);
+        background: none;
+        border: none;
+        cursor: pointer;
+        opacity: 0.4;
+        text-decoration: underline;
+        transition: opacity 0.2s;
+      }
+      .calma-volver:hover { opacity: 0.8; }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- NAVBAR-->
+    <nav class="navbar navbar-expand-lg fixed-top" id="navPrincipal">
+      <div class="container">
+        <a class="navbar-brand" href="../index.html">EDEN SYSTEMS</a>
+        <button class="navbar-toggler" type="button"
+          data-bs-toggle="collapse" data-bs-target="#menuResponsivo"
+          aria-controls="menuResponsivo" aria-expanded="false" aria-label="Abrir menú">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="menuResponsivo">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#productos">Products</a>
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#sobre-nosotros">About</a>
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="../index.html#newsletter">Subscribe</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+
+    <!-- ============================================================
+         CABECERA DEL PERIÓDICO
+    ============================================================ -->
+    <div class="container">
+      <div class="news-header">
+        <span class="news-publicacion">EDEN SYSTEMS MEDIA GROUP &nbsp;·&nbsp; AUTHORIZED CONTENT</span>
+        <div class="row align-items-end">
+          <div class="col-8">
+            <h1 class="news-nombre">The Eden Herald</h1>
+            <p class="news-subtitulo-pub">
+              "All the news that's fit to simulate."
+            </p>
+          </div>
+          <div class="col-4 text-end">
+            <p class="news-subtitulo-pub" id="fecha-periodico"></p>
+            <!-- La fecha la escribe el JS: mismo día/mes que hoy pero en 2056 -->
+          </div>
+        </div>
+        <div class="news-barra-fecha">
+          <span>Vol. MMVI &nbsp;·&nbsp; Issue 2056</span>
+          <span>OPTIMIZED CONTENT — CURATED FOR YOUR STABILITY</span>
+          <span>FREE WITH EVERY S.E.E.D KIT</span>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         TICKER DE NOTICIAS RÁPIDAS
+         Se desplaza horizontalmente en bucle.
+    ============================================================ -->
+    <div class="ticker-zona">
+      <div class="ticker-contenido">
+        <span class="ticker-item">Urban dome oxygen levels at all-time optimized high</span>
+        <span class="ticker-item">New Geneva reports zero unregulated sunlight incidents this quarter</span>
+        <span class="ticker-item">S.E.E.D v3.0 launches with enhanced bird simulation package</span>
+        <span class="ticker-item">Global soil bacteria levels successfully contained</span>
+        <span class="ticker-item">Happiness index up 340% since Nature Regulation Act of 2049</span>
+        <span class="ticker-item">Eden Systems named "Most Trusted Reality Provider" for 7th consecutive year</span>
+        <span class="ticker-item">Naturalist Extremist group reduced to 12 members</span>
+        <span class="ticker-item">Sky-Blue saturation upgrade rolling out to Sector 4–9 domes</span>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         NOTICIAS PRINCIPALES
+    ============================================================ -->
+    <section class="news-zona">
+      <div class="container">
+        <div class="row g-5">
+
+          <!-- COLUMNA IZQUIERDA: noticia principal grande -->
+          <div class="col-lg-7">
+            <div class="noticia-principal">
+
+              <span class="noticia-categoria">Urban Environment</span>
+
+              <h2 class="noticia-titular">
+                Sky-Blue saturation increased by 20% in urban domes:
+                Who needs the real sun?
+              </h2>
+
+              <!-- ================================================
+                   IMAGEN DE LA NOTICIA
+                   Pon tus imágenes en ../assets/imagenes/
+                   con los nombres news1.jpg, news2.jpg, news3.jpg
+              ================================================ -->
+              <img
+                class="noticia-imagen"
+                src="../assets/imagenes/news1.jpg"
+                alt="Urban dome sky optimization"
+              />
+              <p class="noticia-imagen-pie">
+                Sector 3 Eastern Dome, New Geneva. Photo: Eden Systems Media.
+              </p>
+
+              <p class="noticia-entradilla">
+                Following the successful rollout of ChromaAtmos™ v4.2, dome
+                residents across Sectors 1 through 6 reported a 94% satisfaction
+                rate with their simulated sky experience. "I honestly cannot tell
+                the difference," said one resident, who has not seen natural sky
+                since 2041. Eden Systems atmospheric engineers confirmed the new
+                blue spectrum was developed after extensive focus group testing
+                to determine the "most palatable shade of happiness."
+              </p>
+              <p class="noticia-entradilla">
+                Critics of the upgrade — primarily members of the Naturalist
+                Extremist coalition — were unavailable for comment, as their
+                permits for outdoor communication have not been renewed.
+              </p>
+
+              <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="noticia-meta">
+                  By E. System &nbsp;·&nbsp; Environmental Affairs Correspondent<br />
+                  <span id="fecha-noticia-1"></span>
+                </span>
+                <span class="noticia-leer-mas">Read full report →</span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- COLUMNA DERECHA: noticias secundarias -->
+          <div class="col-lg-5">
+
+            <!-- Banner de suscripción entre las noticias -->
+            <div class="banner-suscripcion">
+              <h3>Stay informed. Stay stable.</h3>
+              <p>Subscribe to The Eden Herald and receive daily optimized reality updates.</p>
+              <a class="btn-eden" href="../index.html#newsletter">Subscribe now →</a>
+            </div>
+
+            <hr class="news-separador" />
+
+            <!-- NOTICIA 2 -->
+            <div class="noticia-secundaria">
+              <span class="noticia-categoria">Science &amp; Hygiene</span>
+
+              <img
+                class="noticia-imagen-sm"
+                src="../assets/imagenes/news2.jpg"
+                alt="Soil bacteria study"
+              />
+
+              <h3 class="noticia-titular">
+                Recent study confirms: Soil bacteria is "outdated" and
+                "unsanitary" for modern humans.
+              </h3>
+
+              <p class="noticia-entradilla">
+                A landmark study commissioned by Eden Systems Research Division
+                has concluded that direct contact with soil bacteria presents
+                "unnecessary biological variables" incompatible with the
+                optimized human experience. The study, which surveyed 0 actual
+                soil samples, recommends complete elimination of ground contact
+                in all residential sectors by 2058. "Dirt is essentially
+                a product recall waiting to happen," noted lead researcher
+                Dr. A. Synthetic.
+              </p>
+
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="noticia-meta">
+                  Eden Systems Research Division<br />
+                  <span id="fecha-noticia-2"></span>
+                </span>
+                <span class="noticia-leer-mas">Read full report →</span>
+              </div>
+            </div>
+
+            <hr class="news-separador" />
+
+            <!-- NOTICIA 3 -->
+            <div class="noticia-secundaria">
+              <span class="noticia-categoria">Legal &amp; Corporate</span>
+
+              <img
+                class="noticia-imagen-sm"
+                src="../assets/imagenes/news3.jpg"
+                alt="Eden Systems legal action"
+              />
+
+              <h3 class="noticia-titular">
+                EDEN Systems sues "Naturalist Extremists" for spreading
+                rumors about bird extinction.
+              </h3>
+
+              <p class="noticia-entradilla">
+                Eden Systems Legal Department filed a defamation suit
+                this morning against the Naturalist Extremist coalition
+                following claims that "birds no longer exist." The company
+                firmly denies these allegations, noting that its patented
+                RoboSparrow™ units are not only fully operational across
+                all urban domes, but are demonstrably superior to biological
+                alternatives. "Our sparrows are more aerodynamic, require
+                no feeding, and have never caused an unregulated nesting
+                incident," stated Eden Systems Chief Ecology Officer.
+              </p>
+
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="noticia-meta">
+                  Legal &amp; Corporate Desk<br />
+                  <span id="fecha-noticia-3"></span>
+                </span>
+                <span class="noticia-leer-mas">Read full report →</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ============================================================
+         POPUPS
+         Aparecen uno a uno al cargar la página. El plan es uqe hay uno que no se pueda quitar para que entrs al boton grande, el de calma.
+         El botón grande lleva a la página de calma (click "malo").
+         El botón pequeño "×" cierra el popup (click "bueno").
+
+         Para hacer esto le pregunté a la IA Claude sobre como poner Pop ups sobre la propia pagina y que se puedan quitar. Para esto me explicó que había que usar un div por cada Pop up, que dentro separase con mas divs entre imagenes, texto, etc. 
+
+         Las imagenes siguen siendo gratutas de stock pero tambien las modifiqué para que fuesen adecuada para web. Si le das al boton malo te lleva a la pagina de "tranquilidad"
+    ============================================================ -->
+
+    <!-- Popup 1 -->
+    <div class="popup" id="popup-1">
+      <img class="popup-imagen" src="../assets/imagenes/pop1.jpg" alt="" />
+      <div class="popup-cuerpo">
+        <p class="popup-titulo">You look like you need some nature today.</p>
+        <p class="popup-texto">
+          Our Premium Nature Bundle is on sale for the next 3 minutes.
+          Don't miss your regulated wellness opportunity.
+        </p>
+        <div class="popup-botones">
+          <!-- Este botón es la trampa — lleva a la página de calma -->
+          <button class="popup-btn-si" onclick="mostrarCalma()">Claim offer</button>
+          <!-- Este es el botón correcto para cerrar -->
+          <button class="popup-btn-cerrar" onclick="cerrarPopup(1)">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup 2 -->
+    <div class="popup" id="popup-2">
+      <img class="popup-imagen" src="../assets/imagenes/pop2.jpg" alt="" />
+
+      <div class="popup-cuerpo">
+        <p class="popup-titulo">Eden Systems cares about your wellbeing.</p>
+        <p class="popup-texto">
+          Have you regulated your daily nature intake?
+          Our system detects suboptimal experiential levels in your area.
+        </p>
+        <div class="popup-botones">
+          <button class="popup-btn-si" onclick="mostrarCalma()">Fix it now</button>
+          <button class="popup-btn-cerrar" onclick="cerrarPopup(2)">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup 3 -->
+    <div class="popup" id="popup-3">
+      <img class="popup-imagen" src="../assets/imagenes/pop3.jpg" alt="" />
+      <div class="popup-cuerpo">
+        <p class="popup-titulo">Last chance: Robotic sparrow spotted near your dome.</p>
+        <p class="popup-texto">
+          Our RoboSparrow™ unit has flagged your sector for a
+          complimentary environmental audit. Act now.
+        </p>
+        <div class="popup-botones">
+          <button class="popup-btn-si" onclick="mostrarCalma()">Accept audit</button>
+          <button class="popup-btn-cerrar" onclick="cerrarPopup(3)">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup 4 -->
+    <div class="popup" id="popup-4">
+      <img class="popup-imagen" src="../assets/imagenes/pop4.jpg" alt="" />
+      <div class="popup-cuerpo">
+        <p class="popup-titulo">Your soil bacteria exposure risk is: HIGH.</p>
+        <p class="popup-texto">
+          Eden Systems recommends immediate indoor confinement
+          and activation of your S.E.E.D kit.
+        </p>
+        <div class="popup-botones">
+          <button class="popup-btn-si" onclick="mostrarCalma()">Protect myself</button>
+          <button class="popup-btn-cerrar" onclick="cerrarPopup(4)">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popup 5 -->
+    <div class="popup" id="popup-5">
+      <img class="popup-imagen" src="../assets/imagenes/pop5.jpg" alt="" />
+      <div class="popup-cuerpo">
+        <p class="popup-titulo">Congratulations. You have been selected.</p>
+        <p class="popup-texto">
+          Your behavioral profile qualifies you for the
+          Advanced Nature Simulation Program. Limited spots available.
+        </p>
+        <div class="popup-botones">
+          <button class="popup-btn-si" onclick="mostrarCalma()">Enroll now</button>
+          <button class="popup-btn-cerrar" onclick="cerrarPopup(5)">×</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         PÁGINA DE CALMA
+         Aparece cuando el usuario pulsa el botón grande (trampa) de un popup.
+
+         Para hacerlo le pregunté a la IA como hacer una esfera que se hiciese más grande y más pequeña de forma constante. Luego pregunté como hace que siguiese un ritmo de respiración lento. Luego el paso fue que pusiera lo de exhalar y inhalar.
+         
+         Busca dar calma falsa inquietante.
+    ============================================================ -->
+    <div class="pagina-calma" id="pagina-calma">
+
+      <h1 class="calma-titulo">Everything is fine.</h1>
+      <p class="calma-subtitulo">
+        Nature is stable. You are stable.<br />
+        Stay inside and breathe.
+      </p>
+
+      <!-- Orb de respiración -->
+      <div class="orb-contenedor">
+        <div class="orb"></div>
+        <!-- El texto cambia entre "Inhale" y "Exhale" con JS -->
+        <span class="orb-texto" id="orb-texto">Inhale</span>
+      </div>
+
+      <p class="calma-instruccion">Follow the orb. Breathe slowly.</p>
+
+      <!-- Botón para salir de la página de calma y volver al feed -->
+      <button class="calma-volver" id="calma-volver">
+        I am ready to continue reading →
+      </button>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      /* ============================================================
+         JAVASCRIPT DEL NEWS FEED
+         Para hacer ciertas cosas era necesario usar java script. No tengo conocimienos de js asi que fui preguntando poco a poco
+         1. Fecha dinámica en 2056. queria que según el dia cambiase el numero, pero manteniendose en el futuro, distopico pero cercano, de 2056.
+         2. Popups. la cosa es aparecen uno a uno con retraso, si están ya no es el mismo efecto. Por tanto, fui preguntando hasta que salió. La cosa tambien es que no entendia como hacer que no saliese de la vista. cuando se cierran tiene que saltar el fucsia (es la representación de lo artificial)
+         3. Página de calma, se muestra al clickar lo "malo"
+         4. Orbe de respiración que cmbia de  "Inhale"a "Exhale"
+      ============================================================ */
+      /* */
+
+
+      /* ---- 1. FECHA EN 2056 ---- */
+      const ahora  = new Date();
+      const dia    = String(ahora.getDate()).padStart(2, "0");
+      const meses  = ["January","February","March","April","May","June",
+                      "July","August","September","October","November","December"];
+      const mes    = meses[ahora.getMonth()];/* la fecha está en el formato de EEUU para hablar de la sociedad consumista y capitalismo, es un guiño. es lo mismo que el porqué está en ingles, el punto es llegar a la mayor parte de las personas  */
+      const fechaStr = mes + " " + dia + ", 2056";
+
+      /* La fecha del periódico en la cabecera */
+      const elFecha = document.getElementById("fecha-periodico");
+      if (elFecha) elFecha.textContent = fechaStr;
+
+      /* La misma fecha en cada noticia */
+      ["fecha-noticia-1","fecha-noticia-2","fecha-noticia-3"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = fechaStr;
+      });
+
+
+      /* ---- 2. POPUPS ---- */
+      /* Número de popups activos (para saber cuándo no quedan más) */
+      let popupsActivos = 5;
+
+      /* Muestra los popups escalonados — el primero aparece a los 0.5s,
+         el siguiente 1.2s después, etc. */
+      [1, 2, 3, 4, 5].forEach(function (n, i) {
+        setTimeout(function () {
+          const popup = document.getElementById("popup-" + n);
+          if (popup) popup.classList.add("visible");
+        }, 500 + i * 1200); /* 0.5s, 1.7s, 2.9s, 4.1s, 5.3s */
+      });
+
+      /* Cierra el popup con el número dado.
+         Primero añade la clase .cerrando (flash fucsia en el CSS),
+         espera 400ms y luego lo oculta. */
+      function cerrarPopup(n) {
+        const popup = document.getElementById("popup-" + n);
+        if (!popup) return;
+        popup.classList.add("cerrando");       /* activa el fucsia */
+        setTimeout(function () {
+          popup.classList.remove("visible");   /* lo oculta */
+          popup.classList.remove("cerrando");  /* limpia la clase */
+          popupsActivos--;
+        }, 400);
+      }
+      window.cerrarPopup = cerrarPopup;
+
+
+      /* ---- 3. PÁGINA DE CALMA ---- */
+      function mostrarCalma() {
+        /* Cierra todos los popups que queden abiertos */
+        [1,2,3,4,5].forEach(function (n) {
+          const p = document.getElementById("popup-" + n);
+          if (p) p.classList.remove("visible");
+        });
+        /* Muestra la página de calma */
+        document.getElementById("pagina-calma").classList.add("visible");
+      }
+      window.mostrarCalma = mostrarCalma;
+
+      /* Botón para volver al feed desde la calma */
+      document.getElementById("calma-volver").addEventListener("click", function () {
+        document.getElementById("pagina-calma").classList.remove("visible");
+      });
+
+
+      /* ---- 4. ORB DE RESPIRACIÓN ---- */
+      /* Alterna el texto del orb entre "Inhale" y "Exhale"
+         sincronizado con la animación CSS de 6 segundos:
+         - 0–2.7s: Inhale (fase de expansión)
+         - 2.7–5.4s: Hold / Exhale (fase de contracción) */
+      const orbTexto = document.getElementById("orb-texto");
+      let faseRespiracion = 0; /* 0 = inhale, 1 = hold, 2 = exhale */
+
+      setInterval(function () {
+        faseRespiracion = (faseRespiracion + 1) % 3;
+        if (orbTexto) {
+          orbTexto.textContent = ["Inhale", "Hold", "Exhale"][faseRespiracion];
+        }
+      }, 2000); /* Cambia cada 2 segundos */
+
+    </script>
+
+  </body>
+</html>

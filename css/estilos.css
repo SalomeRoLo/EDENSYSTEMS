@@ -1,0 +1,1407 @@
+/* ================================================================
+   ESTILOS.CSS — EDEN SYSTEMS
+   Un solo archivo CSS para toda la web.
+   Bootstrap se carga aparte desde CDN (ver index.html).
+
+   SECCIONES:
+   1. Variables (colores y tipografías del proyecto)
+   2. Base global
+   3. Barra de navegación
+   4. Encabezado principal (header)
+   5. Línea separadora
+   6. Secciones (espaciado, títulos)
+   7. Tarjetas de producto
+   8. Sección About
+   9. Sección Newsletter
+   10. Pie de página
+   11. Botón Eden
+   12. Adaptación móvil (media queries)
+   13. DIAPOSITIVAS (HTML/diapositivas.html)
+   14. ENTREVISTA (HTML/entrevista.html — imágenes de fase)
+================================================================ */
+
+
+/* ================================================================
+   1. VARIABLES CSS
+   Definidas aquí una vez, usadas en todo el archivo.
+   Para cambiar un color: cámbialo solo en esta sección.
+================================================================ */
+:root {
+  /* ---- COLORES DEL PROYECTO ---- */
+  --verde:      #e4e7b0;   /* Estado natural — fondos de header, about, footer */
+  --crema:      #fffff5;   /* Papel base — fondo de secciones */
+  --hover:      #e5004b;   /* Fucsia — hover en todos los elementos interactivos */
+  --texto:      #1c2728;   /* Color base del texto (no negro puro) */
+  --texto-suave:#4a5a5c;   /* Textos secundarios, descripciones */
+
+  /* ---- TIPOGRAFÍAS (Adobe Fonts, cargadas en el <head>) ----
+     forma-djr-text: títulos, navbar, etiquetas, botones
+     nitti-typewriter: cuerpo de texto, datos técnicos, descripciones
+     Las fuentes de reserva se usan si Adobe Fonts no carga */
+  --forma:  "forma-djr-text", "Georgia", serif;
+  --nitti:  "nitti-typewriter", "Courier New", monospace;
+
+  /* ---- TRANSICIÓN ---- */
+  --t: 0.2s ease;
+}
+
+
+/* ================================================================
+   2. BASE GLOBAL
+================================================================ */
+
+/* Scroll suave al pulsar links del navbar */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 65px; /* Compensa la altura del navbar fijo */
+}
+
+body {
+  background-color: var(--crema);
+  color: var(--texto);
+  font-family: var(--nitti); /* Nitti como fuente base del cuerpo */
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+a {
+  color: var(--texto);
+  text-decoration: none;
+  transition: color var(--t);
+}
+a:hover {
+  color: var(--hover); /* Fucsia en todos los enlaces al hacer hover */
+}
+
+
+/* ================================================================
+   3. BARRA DE NAVEGACIÓN
+   Fija arriba, fondo crema, borde inferior sutil.
+================================================================ */
+#navPrincipal {
+  background-color: var(--crema);
+  border-bottom: 1px solid rgba(28, 39, 40, 0.1);
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  transition: padding 0.3s ease; /* Para el efecto shrink con JS */
+}
+
+/* Nombre de empresa — Forma DJR Text, siempre mayúsculas */
+#navPrincipal .navbar-brand {
+  font-family: var(--forma);
+  font-weight: 500; /* Medium */
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  color: var(--texto);
+  text-transform: uppercase;
+}
+#navPrincipal .navbar-brand:hover {
+  color: var(--hover);
+}
+
+/* Links del menú — Forma DJR Text Light */
+#navPrincipal .nav-link {
+  font-family: var(--forma);
+  font-weight: 300; /* Light */
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--texto);
+  transition: color var(--t);
+}
+#navPrincipal .nav-link:hover,
+#navPrincipal .nav-link.active {
+  color: var(--hover);
+}
+
+/* Botón hamburguesa en móvil */
+#navPrincipal .navbar-toggler {
+  border: 1px solid var(--texto);
+  color: var(--texto);
+  font-size: 0.8rem;
+}
+
+/* Clase añadida por JS al hacer scroll: reduce el padding del navbar */
+#navPrincipal.navbar-shrink {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+
+/* ================================================================
+   4. ENCABEZADO PRINCIPAL
+   Ocupa casi toda la pantalla (95vh).
+   Degradado diagonal: verde pálido → crema.
+   El pequeño trozo de crema que asoma abajo (5vh) invita a bajar.
+================================================================ */
+.encabezado {
+  min-height: 95vh;         /* Ocupa el 95% de la altura de la ventana */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: calc(5rem + 65px); /* Espacio para el navbar fijo */
+  padding-bottom: 5rem;
+
+  /* Degradado: verde arriba-izquierda → crema abajo-derecha */
+  background: linear-gradient(
+    135deg,
+    var(--verde) 0%,
+    var(--crema) 65%
+  );
+}
+
+/* Bloque de contenido — a la derecha, como en el manual del kit */
+.encabezado-contenido {
+  text-align: right;
+  max-width: 680px;
+  margin-left: auto; /* Empuja el bloque hacia la derecha */
+}
+
+/* Nombre empresa — Forma DJR Text Medium, grande */
+.encabezado-titulo {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: clamp(2.2rem, 5vw, 3.8rem); /* Fluido: escala con la pantalla */
+  letter-spacing: 0.05em;
+  color: var(--texto);
+  margin-bottom: 0.2rem;
+  text-transform: uppercase;
+}
+
+/* Nombre del producto S.E.E.D — Forma DJR Text Light */
+.encabezado-producto {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  letter-spacing: 0.15em;
+  color: var(--texto);
+  margin-bottom: 0;
+}
+
+/* Eslogan — Nitti Typewriter */
+.encabezado-eslogan {
+  font-family: var(--nitti);
+  font-size: 13px;
+  color: var(--texto-suave);
+  line-height: 1.9;
+  margin-bottom: 1.2rem;
+}
+
+/* Datos técnicos — Nitti muy pequeño */
+.encabezado-datos {
+  font-family: var(--nitti);
+  font-size: 10px;
+  color: var(--texto-suave);
+  opacity: 0.6;
+  letter-spacing: 0.04em;
+}
+
+/* Flecha de scroll — centrada abajo del encabezado */
+.scroll-hint {
+  text-align: right;
+  padding-right: 2rem;
+  margin-top: auto;
+  padding-top: 2rem;
+  font-family: var(--forma);
+  font-size: 1.2rem;
+  color: var(--texto);
+  opacity: 0.3;
+  /* Animación: sube y baja suavemente en bucle */
+  animation: flotando 2s ease-in-out infinite;
+}
+@keyframes flotando {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(6px); }
+}
+
+
+/* ================================================================
+   5. LÍNEA SEPARADORA
+   Elemento visual del proyecto: línea horizontal fina.
+================================================================ */
+.linea-fina {
+  width: 100%;
+  height: 1px;
+  background-color: var(--texto);
+  opacity: 0.15;
+  border: none;
+  margin: 0.8rem 0;
+}
+
+
+/* ================================================================
+   6. SECCIONES — ESPACIADO Y TÍTULOS
+================================================================ */
+
+/* Padding estándar de todas las secciones */
+.seccion-pagina {
+  padding: 5rem 0;
+}
+
+/* Título de sección — Forma DJR Text Medium */
+.titulo-seccion {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 1.7rem;
+  color: var(--texto);
+  margin-bottom: 0.4rem;
+  letter-spacing: 0.02em;
+}
+
+
+/* ================================================================
+   7. TARJETAS DE PRODUCTO
+================================================================ */
+
+.seccion-productos {
+  background-color: var(--crema);
+}
+
+/* La tarjeta entera es un <a> que se comporta como bloque */
+.tarjeta-producto {
+  display: block;
+  padding: 2rem 1.8rem 1.6rem;
+  border: 1px solid rgba(28, 39, 40, 0.14);
+  background-color: var(--crema);
+  color: var(--texto);
+  text-decoration: none;
+  height: 100%;
+  transition: border-color var(--t);
+}
+.tarjeta-producto:hover {
+  border-color: var(--hover);
+  color: var(--texto); /* El color del <a> no cambia; cada hijo lo hace por separado */
+}
+
+/* Etiqueta de estado (AVAILABLE NOW, LIVE UPDATES, BETA ACCESS)
+   Forma DJR Text Light, mayúsculas, alineada a la derecha */
+.tarjeta-etiqueta {
+  display: block;
+  text-align: right;
+  font-family: var(--forma);
+  font-weight: 300; /* Light */
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--texto-suave);
+  margin-bottom: 1.8rem;
+  transition: color var(--t);
+}
+.tarjeta-producto:hover .tarjeta-etiqueta {
+  color: var(--hover);
+}
+
+/* Título de la tarjeta — Forma DJR Text Medium */
+.tarjeta-titulo {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 1.15rem;
+  color: var(--texto);
+  margin-bottom: 0.6rem;
+  transition: color var(--t);
+}
+.tarjeta-producto:hover .tarjeta-titulo {
+  color: var(--hover);
+}
+
+/* Descripción — Nitti Typewriter */
+.tarjeta-descripcion {
+  font-family: var(--nitti);
+  font-size: 13px;
+  color: var(--texto-suave);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+  transition: color var(--t);
+}
+.tarjeta-producto:hover .tarjeta-descripcion {
+  color: var(--hover);
+}
+
+/* Flecha — Forma DJR Text, alineada a la derecha */
+.tarjeta-flecha {
+  display: block;
+  text-align: right;
+  font-family: var(--forma);
+  font-size: 1rem;
+  color: var(--texto-suave);
+  transition: color var(--t), transform var(--t);
+}
+.tarjeta-producto:hover .tarjeta-flecha {
+  color: var(--hover);
+  transform: translateX(4px); /* Se desplaza levemente a la derecha */
+}
+
+
+/* ================================================================
+   8. SECCIÓN ABOUT
+   Mismo degradado que el header: verde → crema
+================================================================ */
+.seccion-about {
+  background: linear-gradient(135deg, var(--verde) 0%, var(--crema) 60%);
+}
+
+/* Texto de los párrafos — Nitti, alineado a la derecha */
+.texto-about {
+  font-family: var(--nitti);
+  font-size: 13px;
+  color: var(--texto);
+  line-height: 1.9;
+  text-align: right;
+}
+
+/* Bloque CTA (pregunta + botón) — a la derecha */
+.about-cta {
+  text-align: right;
+}
+
+/* Pregunta "Do you want to be part..." — Forma DJR Text Light */
+.cta-pregunta {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 1rem;
+  color: var(--texto);
+  margin-bottom: 0.8rem;
+}
+
+
+/* ================================================================
+   9. SECCIÓN NEWSLETTER
+   Fondo crema, formulario a la derecha.
+================================================================ */
+.seccion-newsletter {
+  background-color: var(--crema);
+}
+
+/* Descripción — Nitti, a la derecha */
+.newsletter-descripcion {
+  font-family: var(--nitti);
+  font-size: 13px;
+  color: var(--texto-suave);
+  text-align: right;
+  line-height: 1.9;
+  margin-bottom: 2rem;
+}
+
+/* Inputs del formulario — estilo sin bordes laterales, solo línea inferior */
+/* !important necesario para sobreescribir Bootstrap */
+.campo-eden {
+  background-color: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(28, 39, 40, 0.25) !important;
+  border-radius: 0 !important;
+  color: var(--texto) !important;
+  font-family: var(--nitti) !important;
+  font-size: 13px !important;
+}
+/* El input se marca en fucsia cuando el usuario hace clic en él */
+.campo-eden:focus {
+  border-bottom-color: var(--hover) !important;
+  box-shadow: none !important; /* Quita el anillo de foco azul de Bootstrap */
+  background-color: transparent !important;
+}
+
+/* Label del form-floating */
+.form-floating > label {
+  font-family: var(--nitti) !important;
+  font-size: 11px !important;
+  color: var(--texto-suave) !important;
+}
+
+/* Aviso legal — Nitti muy pequeño, a la derecha */
+.aviso-legal {
+  font-family: var(--nitti);
+  font-size: 9px;
+  color: var(--texto-suave);
+  text-align: right;
+  line-height: 1.6;
+  opacity: 0.65;
+  margin-bottom: 1.2rem;
+}
+
+/* Mensaje de éxito tras enviar */
+.mensaje-exito {
+  font-family: var(--nitti);
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+
+
+/* ================================================================
+   10. PIE DE PÁGINA
+   Mismo degradado que header y about (verde → crema),
+   así el fondo de la web es coherente de principio a fin.
+   El texto va en oscuro sobre esa base clara.
+================================================================ */
+.pie-pagina {
+  padding: 4rem 0;
+  background: linear-gradient(135deg, var(--verde) 0%, var(--crema) 60%);
+  border-top: 1px solid rgba(28, 39, 40, 0.1);
+}
+
+/* Títulos de columna — Forma DJR Text, mayúsculas */
+.pie-titulo {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--texto);
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+/* Texto de columnas — Nitti */
+.pie-texto {
+  font-family: var(--nitti);
+  font-size: 11px;
+  color: var(--texto-suave);
+  line-height: 1.9;
+}
+
+/* Botones de redes sociales — círculos con borde */
+.btn-social {
+  display: inline-flex;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(28, 39, 40, 0.2);
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  transition: all var(--t);
+}
+.btn-social:hover {
+  border-color: var(--hover);
+  color: var(--hover);
+}
+
+/* Barra de copyright — fondo oscuro para cerrar la página */
+.barra-copyright {
+  background-color: var(--texto); /* #1c2728 */
+  color: rgba(255, 255, 255, 0.25);
+  padding: 0.9rem 0;
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-align: right;
+}
+
+
+/* ================================================================
+   11. BOTÓN EDEN (btn-eden)
+   Reutilizado en About (Learn more) y en el formulario.
+   Estilo: solo texto, sin caja, con línea inferior.
+   Forma DJR Text para todos los botones y enlaces de acción.
+================================================================ */
+.btn-eden {
+  display: inline-block;
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--texto);
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(28, 39, 40, 0.35);
+  padding: 0.15rem 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--t), border-color var(--t);
+}
+.btn-eden:hover {
+  color: var(--hover);
+  border-bottom-color: var(--hover);
+}
+
+
+/* ================================================================
+   12. ADAPTACIÓN MÓVIL (Media Queries)
+   Los media queries aplican reglas solo a ciertos tamaños de pantalla.
+================================================================ */
+
+/* Pantallas grandes (> 992px): tamaños mayores */
+@media (min-width: 992px) {
+  .encabezado {
+    padding-bottom: 8rem;
+  }
+}
+
+/* Pantallas pequeñas (< 768px): reducir y centrar */
+@media (max-width: 768px) {
+  .encabezado {
+    padding-top: calc(4rem + 65px);
+    min-height: 90vh;
+  }
+  /* En móvil, centramos los textos del header */
+  .encabezado-contenido {
+    text-align: center;
+    margin-left: 0;
+  }
+  .scroll-hint {
+    text-align: center;
+    padding-right: 0;
+  }
+  /* Centramos también el resto de bloques de texto */
+  .texto-about,
+  .about-cta,
+  .newsletter-descripcion,
+  .aviso-legal,
+  .barra-copyright {
+    text-align: center;
+  }
+  .seccion-pagina {
+    padding: 3.5rem 0;
+  }
+}
+
+
+/* ================================================================
+   13. DIAPOSITIVAS (HTML/diapositivas.html)
+   Estilos específicos para la página de diapositivas del About.
+   Al tener el mismo <link> a estilos.css, estas reglas se aplican
+   automáticamente en diapositivas.html sin necesidad de CSS extra.
+================================================================ */
+
+/* Pantalla completa, sin scroll */
+.pagina-diapositivas {
+  overflow: hidden;
+  background-color: var(--crema);
+}
+
+/* Cada diapositiva ocupa toda la ventana */
+.diapositiva {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* Contenido a la derecha */
+  padding: 4rem 8vw;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none; /* No recibe clicks cuando está oculta */
+  background-color: var(--crema);
+}
+
+/* La diapositiva activa es la única visible */
+.diapositiva.activa {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Degradado de fondo en las diapositivas — igual que el header */
+.diapositiva.con-fondo {
+  background: linear-gradient(135deg, var(--verde) 0%, var(--crema) 60%);
+}
+
+/* Bloque de contenido — a la derecha */
+.diap-contenido {
+  max-width: 500px;
+  text-align: right;
+}
+
+/* Número de diapositiva — Nitti pequeño */
+.diap-numero {
+  display: block;
+  font-family: var(--nitti);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: rgba(28, 39, 40, 0.3);
+  margin-bottom: 2.5rem;
+}
+
+/* Título — Forma DJR Text Medium */
+.diap-titulo {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  color: var(--texto);
+  line-height: 1.15;
+  margin-bottom: 1.2rem;
+}
+
+/* Línea separadora dentro de las diapositivas */
+.diap-linea {
+  width: 50px;
+  height: 1px;
+  background-color: var(--texto);
+  opacity: 0.15;
+  margin: 1.2rem 0 1.2rem auto; /* auto en izq. = alineada a la derecha */
+}
+
+/* Texto — Nitti 13px */
+.diap-texto {
+  font-family: var(--nitti);
+  font-size: 13px;
+  color: var(--texto-suave);
+  line-height: 1.9;
+}
+
+/* Imagen de fondo en diapositivas que tienen imagen (mitad izquierda) */
+.diap-imagen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 50vw;
+  height: 100vh;
+  overflow: hidden;
+}
+.diap-imagen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;      /* Cubre el área sin deformarse */
+  object-position: center;
+  opacity: 0.9;
+}
+/* Cuando hay imagen, el contenido de texto ocupa solo la mitad derecha */
+.diapositiva.con-imagen {
+  width: 50vw;
+  left: 50vw;
+}
+
+/* Controles de navegación (anterior / siguiente) — abajo a la derecha */
+.diap-controles {
+  position: fixed;
+  bottom: 2rem;
+  right: 8vw;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-family: var(--nitti);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  z-index: 100;
+}
+
+/* Botones Prev / Next */
+.btn-diap {
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(28, 39, 40, 0.25);
+  color: var(--texto-suave);
+  padding: 0.1rem 0;
+  cursor: pointer;
+  font-family: var(--nitti);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  transition: color var(--t), border-color var(--t);
+}
+.btn-diap:hover {
+  color: var(--hover);
+  border-bottom-color: var(--hover);
+}
+
+/* Contador "X / Y" */
+.diap-contador {
+  font-family: var(--nitti);
+  color: rgba(28, 39, 40, 0.3);
+  min-width: 2.5rem;
+  text-align: center;
+}
+
+/* Botón de volver — esquina superior izquierda */
+.btn-volver {
+  position: fixed;
+  top: 1.5rem;
+  left: 8vw;
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: rgba(28, 39, 40, 0.3);
+  text-decoration: none;
+  transition: color var(--t);
+  z-index: 100;
+}
+.btn-volver:hover {
+  color: var(--hover);
+}
+
+
+/* ================================================================
+   14. ENTREVISTA (HTML/entrevista.html)
+   Pantalla de imágenes a pantalla completa.
+   Las 6 imágenes de fases se pasan con click o tecla.
+================================================================ */
+
+.pagina-entrevista {
+  overflow: hidden;
+  background-color: #000;
+  cursor: pointer; /* El cursor de mano indica que hay click disponible */
+}
+
+/* Cada imagen ocupa toda la pantalla */
+.fase-imagen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+  /* display:flex permite posicionar la imagen y el texto juntos */
+  display: flex;
+  flex-direction: column;
+}
+.fase-imagen.activa {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* La imagen ocupa todo el espacio disponible excepto el texto */
+.fase-imagen img {
+  flex: 1;                  /* Ocupa todo el alto menos el bloque de texto */
+  width: 100%;
+  object-fit: contain;
+  object-position: center;
+  background-color: #000;
+}
+
+/* Texto del nombre de la fase — debajo de la imagen, sobre negro */
+.fase-texto {
+  font-family: var(--nitti);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.55);  /* Blanco suave sobre fondo negro */
+  text-align: right;                  /* Justificado a la derecha */
+  background-color: #000;
+  padding: 0.6rem 4vw 0.8rem;
+  margin: 0;
+}
+
+/* Indicador de progreso — pequeños puntos abajo en el centro */
+.fase-indicador {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.5rem;
+  z-index: 100;
+}
+.fase-punto {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.3);
+  transition: background-color 0.3s;
+}
+.fase-punto.activo {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+/* Instrucción "click to continue" — aparece el primer segundo */
+.fase-instruccion {
+  position: fixed;
+  bottom: 4rem;
+  right: 4vw;
+  font-family: var(--nitti);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.3);
+  animation: desvanecer 3s ease forwards; /* Desaparece sola */
+}
+@keyframes desvanecer {
+  0%, 70% { opacity: 1; }
+  100%     { opacity: 0; }
+}
+
+
+/* ================================================================
+   15. TIENDA (tienda.html)
+   Estilos específicos de la página de la tienda.
+   tienda.html está al mismo nivel que index.html, así que
+   carga css/estilos.css con la misma ruta que index.
+================================================================ */
+
+/* Espacio para el navbar fijo */
+.pagina-tienda {
+  padding-top: 65px;
+}
+
+/* ---- ZONA PRINCIPAL DEL PRODUCTO ---- */
+.producto-zona {
+  padding: 4rem 0 5rem;
+}
+
+/* ---- GALERÍA ---- */
+.galeria-principal {
+  position: relative;
+  background-color: #f5f5ee;
+  border: 1px solid rgba(28,39,40,0.1);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  cursor: zoom-in;
+  margin-bottom: 0.8rem;
+}
+.galeria-principal img {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.galeria-principal img.activa {
+  opacity: 1;
+}
+.galeria-thumbs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.thumb {
+  width: 56px; height: 56px;
+  border: 1px solid rgba(28,39,40,0.12);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  flex-shrink: 0;
+}
+.thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.thumb.activa  { border-color: var(--hover); }
+.thumb:hover   { border-color: var(--texto); }
+
+/* ---- LIGHTBOX ---- */
+.lightbox {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background-color: rgba(0,0,0,0.92);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+}
+.lightbox.abierto { display: flex; }
+.lightbox img {
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+/* X de cierre — blanco sobre fondo negro */
+.lightbox-cerrar {
+  position: fixed;
+  top: 1.5rem; right: 2rem;
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 1.2rem;
+  color: rgba(255,255,255,0.5);  /* Blanco visible sobre negro */
+  cursor: pointer;
+  background: none;
+  border: none;
+  transition: color 0.2s;
+  z-index: 2001;
+}
+.lightbox-cerrar:hover { color: var(--hover); }
+
+/* ---- INFO DEL PRODUCTO ---- */
+.producto-info         { padding-left: 3rem; }
+.producto-nombre {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 2rem;
+  color: var(--texto);
+  margin-bottom: 0.2rem;
+  letter-spacing: 0.02em;
+}
+.producto-subtitulo {
+  font-family: var(--nitti);
+  font-size: 10px;
+  color: var(--texto-suave);
+  letter-spacing: 0.1em;
+  margin-bottom: 1.5rem;
+  opacity: 0.6;
+}
+.producto-precio {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 1.4rem;
+  color: var(--texto);
+  margin-bottom: 0.3rem;
+}
+.producto-precio-nota {
+  font-family: var(--nitti);
+  font-size: 9px;
+  color: var(--texto-suave);
+  opacity: 0.55;
+  margin-bottom: 2rem;
+  display: block;
+}
+.producto-descripcion {
+  font-family: var(--nitti);
+  font-size: 13px;
+  color: var(--texto-suave);
+  line-height: 1.9;
+  margin-bottom: 2rem;
+  text-align: right;
+}
+
+/* ---- KIT CONTENIDOS ---- */
+.kit-contenidos {
+  border-top: 1px solid rgba(28,39,40,0.1);
+  border-bottom: 1px solid rgba(28,39,40,0.1);
+  padding: 1.2rem 0;
+  margin-bottom: 2rem;
+}
+.kit-contenidos h5 {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--texto);
+  opacity: 0.4;
+  margin-bottom: 0.8rem;
+  text-transform: uppercase;
+}
+.kit-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--nitti);
+  font-size: 11px;
+  color: var(--texto-suave);
+  padding: 0.25rem 0;
+  border-bottom: 1px solid rgba(28,39,40,0.05);
+}
+.kit-item:last-child  { border-bottom: none; }
+.kit-item-nombre      { color: var(--texto); }
+.kit-item-codigo      { font-size: 9px; opacity: 0.4; letter-spacing: 0.08em; }
+
+/* ---- SELECTOR DE CANTIDAD ---- */
+.cantidad-selector {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.cantidad-label {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--texto);
+  opacity: 0.5;
+  text-transform: uppercase;
+  min-width: 60px;
+}
+.cantidad-btn {
+  background: none;
+  border: 1px solid rgba(28,39,40,0.2);
+  color: var(--texto);
+  width: 28px; height: 28px;
+  font-family: var(--forma);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.2s, color 0.2s;
+}
+.cantidad-btn:hover  { border-color: var(--hover); color: var(--hover); }
+.cantidad-num {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--texto);
+  min-width: 1.5rem;
+  text-align: center;
+}
+
+/* ---- BOTONES COMPRA ---- */
+.btn-comprar {
+  width: 100%;
+  padding: 0.9rem;
+  background-color: var(--texto);
+  color: var(--crema);
+  border: 1px solid var(--texto);
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+  margin-bottom: 0.7rem;
+}
+.btn-comprar:hover       { background-color: var(--hover); border-color: var(--hover); color: #fff; }
+.btn-comprar.confirmado  { background-color: var(--hover); border-color: var(--hover); color: #fff; }
+
+.btn-carrito {
+  width: 100%;
+  padding: 0.9rem;
+  background-color: transparent;
+  color: var(--texto);
+  border: 1px solid rgba(28,39,40,0.25);
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  margin-bottom: 1.5rem;
+}
+.btn-carrito:hover { border-color: var(--texto); color: var(--texto); }
+
+/* ---- UBICACIÓN ---- */
+.ubicacion-zona     { margin-bottom: 2rem; }
+.ubicacion-label {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--texto);
+  opacity: 0.4;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.ubicacion-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid rgba(28,39,40,0.15);
+  padding-bottom: 0.4rem;
+}
+.ubicacion-input {
+  flex: 1;
+  background: none;
+  border: none;
+  font-family: var(--nitti);
+  font-size: 11px;
+  color: var(--texto);
+  outline: none;
+}
+.ubicacion-input::placeholder { color: rgba(28,39,40,0.3); }
+.ubicacion-detectar {
+  font-family: var(--nitti);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--texto-suave);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0.5;
+  transition: color 0.2s, opacity 0.2s;
+}
+.ubicacion-detectar:hover { color: var(--hover); opacity: 1; }
+.ubicacion-detectada {
+  font-family: var(--nitti);
+  font-size: 9px;
+  color: var(--texto-suave);
+  opacity: 0.5;
+  margin-top: 0.3rem;
+  display: none;
+}
+
+/* ---- GARANTÍA ---- */
+.garantia-texto {
+  font-family: var(--nitti);
+  font-size: 9px;
+  color: var(--texto-suave);
+  opacity: 0.45;
+  text-align: right;
+  line-height: 1.7;
+}
+
+/* ---- EFECTO FUCSIA AL COMPRAR ----
+   JS añade .comprando al body durante 1 segundo.
+   Solo afecta a elementos visibles en la página, no a los popups. */
+body.comprando .producto-zona *,
+body.comprando .detalles-zona * {
+  color: var(--hover) !important;
+  border-color: var(--hover) !important;
+  transition: color 0.15s, border-color 0.15s !important;
+}
+
+/* ---- CARRITO PANEL ---- */
+.carrito-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background-color: rgba(0,0,0,0.3);
+  z-index: 900;
+}
+.carrito-overlay.abierto { display: block; }
+
+.carrito-panel {
+  position: fixed;
+  top: 0; right: -420px;
+  width: 380px;
+  max-width: 95vw;
+  height: 100vh;
+  background-color: var(--crema);
+  border-left: 1px solid rgba(28,39,40,0.1);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  transition: right 0.35s ease;
+  padding: 2rem 1.8rem;
+}
+.carrito-panel.abierto { right: 0; }
+
+.carrito-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(28,39,40,0.1);
+}
+.carrito-titulo {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--texto);
+  text-transform: uppercase;
+}
+.carrito-cerrar {
+  font-family: var(--nitti);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--texto-suave);
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: color 0.2s, opacity 0.2s;
+}
+.carrito-cerrar:hover { color: var(--hover); opacity: 1; }
+
+.carrito-items   { flex: 1; overflow-y: auto; }
+.carrito-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(28,39,40,0.07);
+  gap: 1rem;
+}
+.carrito-item-nombre {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--texto);
+  margin-bottom: 0.2rem;
+}
+.carrito-item-detalle {
+  font-family: var(--nitti);
+  font-size: 9px;
+  color: var(--texto-suave);
+  opacity: 0.5;
+}
+.carrito-item-precio {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 0.85rem;
+  color: var(--texto);
+  white-space: nowrap;
+}
+.carrito-item-eliminar {
+  background: none;
+  border: none;
+  font-family: var(--nitti);
+  font-size: 11px;
+  color: var(--texto-suave);
+  cursor: pointer;
+  opacity: 0.3;
+  padding: 0;
+  transition: color 0.2s, opacity 0.2s;
+}
+.carrito-item-eliminar:hover { color: var(--hover); opacity: 1; }
+
+.carrito-vacio {
+  font-family: var(--nitti);
+  font-size: 11px;
+  color: var(--texto-suave);
+  opacity: 0.4;
+  text-align: center;
+  padding: 3rem 0;
+  display: none;
+}
+.carrito-footer {
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(28,39,40,0.1);
+}
+.carrito-total-linea {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+.carrito-total-label {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--texto);
+  opacity: 0.5;
+  text-transform: uppercase;
+}
+.carrito-total-num {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 1rem;
+  color: var(--texto);
+}
+.btn-checkout {
+  width: 100%;
+  padding: 0.85rem;
+  background-color: var(--texto);
+  color: var(--crema);
+  border: none;
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn-checkout:hover { background-color: var(--hover); }
+
+/* ---- BADGE CARRITO EN NAVBAR ---- */
+.carrito-icono-btn {
+  background: none;
+  border: none;
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--texto);
+  cursor: pointer;
+  padding: 0.75rem;
+  position: relative;
+  transition: color 0.2s;
+}
+.carrito-icono-btn:hover { color: var(--hover); }
+.carrito-badge {
+  position: absolute;
+  top: 6px; right: 4px;
+  background-color: var(--hover);
+  color: #fff;
+  font-size: 7px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--forma);
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.carrito-badge.visible { opacity: 1; }
+
+/* ---- DETALLES TÉCNICOS ---- */
+.detalles-zona {
+  padding: 4rem 0;
+  border-top: 1px solid rgba(28,39,40,0.08);
+}
+.detalles-titulo {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--texto);
+  opacity: 0.4;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+.instruccion-bloque {
+  font-family: var(--nitti);
+  font-size: 11px;
+  color: var(--texto-suave);
+  line-height: 2;
+  text-align: right;
+}
+.instruccion-num {
+  font-family: var(--forma);
+  font-weight: 300;
+  font-size: 9px;
+  color: var(--texto);
+  opacity: 0.3;
+  letter-spacing: 0.15em;
+  margin-right: 1rem;
+}
+.instruccion-datos {
+  opacity: 0.45;
+  font-size: 10px;
+}
+
+/* ---- MODALES DE SALIDA ----
+   Los textos en estos modales van en el color oscuro del proyecto
+   (#1c2728), no en fucsia — el efecto comprando no los toca. */
+.modal-salida-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background-color: rgba(0,0,0,0.5);
+  z-index: 3000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-salida-overlay.abierto { display: flex; }
+
+.modal-salida-caja {
+  background-color: var(--crema);
+  max-width: 480px;
+  width: 90%;
+  padding: 3rem 2.5rem;
+  border: 1px solid rgba(28,39,40,0.1);
+}
+.modal-salida-titulo {
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 1.1rem;
+  color: var(--texto);        /* #1c2728 — visible */
+  margin-bottom: 1rem;
+}
+.modal-salida-texto {
+  font-family: var(--nitti);
+  font-size: 12px;
+  color: var(--texto-suave);  /* #4a5a5c — visible */
+  line-height: 1.8;
+  margin-bottom: 2rem;
+  text-align: right;
+}
+.modal-salida-botones {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+}
+.btn-quedarse {
+  padding: 0.6rem 1.5rem;
+  background-color: var(--texto);
+  color: var(--crema);        /* Texto claro sobre fondo oscuro */
+  border: none;
+  font-family: var(--forma);
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.btn-quedarse:hover { background-color: var(--hover); }
+
+/* "Leave anyway" y "Yes, leave" — discretos, texto oscuro visible */
+.btn-salir-igual,
+.btn-salir-definitivo {
+  padding: 0.6rem 1rem;
+  background: none;
+  color: var(--texto-suave);  /* #4a5a5c — visible */
+  border: none;
+  font-family: var(--nitti);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s, color 0.2s;
+  text-decoration: underline;
+}
+.btn-salir-igual:hover,
+.btn-salir-definitivo:hover { opacity: 1; color: var(--hover); }

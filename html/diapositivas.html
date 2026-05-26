@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- ============================================================
+         META — igual que index.html
+    ============================================================ -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eden Systems — Join Us</title>
+
+    <!-- Adobe Fonts (mismas fuentes que toda la web) -->
+    <link rel="stylesheet" href="https://use.typekit.net/int7qyn.css" />
+
+    <!-- Bootstrap desde CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- ============================================================
+         ESTILOS COMPARTIDOS — el mismo archivo que index.html
+         Las dos barras (..) suben un nivel de carpeta:
+         HTML/diapositivas.html → .. → raíz → css/estilos.css
+         Los estilos de las diapositivas están en la sección 13
+         de ese archivo, no hace falta CSS extra aquí.
+    ============================================================ -->
+    <link href="../css/estilos.css" rel="stylesheet" />
+  </head>
+
+  <!-- pagina-diapositivas activa los estilos de la sección 13 del CSS -->
+  <body class="pagina-diapositivas">
+
+    <!-- Botón de volver — esquina superior izquierda -->
+    <a class="btn-volver" href="../index.html">← Back</a>
+
+
+    <!-- ============================================================
+         DIAPOSITIVAS
+         Cada bloque .diapositiva es una pantalla completa.
+         La clase .activa la gestiona el JavaScript de abajo.
+
+         Para añadir tus imágenes:
+         1. Mete los archivos en HTML/imagenes/
+         2. En la diapositiva que quieras, añade la clase "con-imagen"
+            al div.diapositiva y "con-fondo" si quieres el degradado.
+         3. Descomenta el bloque <div class="diap-imagen"> y pon
+            el nombre de tu archivo en src="imagenes/NOMBRE.jpg"
+    ============================================================ -->
+
+    <!-- Diapositiva 1 — Bienvenida -->
+    <div class="diapositiva activa con-fondo" id="diap-1">
+      <div class="diap-contenido">
+        <span class="diap-numero">EDEN SYSTEMS — 01 / 05</span>
+        <h1 class="diap-titulo">
+          Welcome to<br />Eden Systems
+        </h1>
+        <div class="diap-linea"></div>
+        <p class="diap-texto">
+          You have been selected<br />
+          to view this presentation.<br />
+          This is not a coincidence.
+        </p>
+      </div>
+    </div>
+
+    <!-- Diapositiva 2 — Misión -->
+    <div class="diapositiva" id="diap-2">
+
+      <!-- Para activar imagen descomenta esto y pon tu archivo:
+      <div class="diap-imagen">
+        <img src="imagenes/mision.jpg" alt="" />
+      </div>
+      -->
+
+      <div class="diap-contenido">
+        <span class="diap-numero">EDEN SYSTEMS — 02 / 05</span>
+        <h1 class="diap-titulo">
+          Our<br />Mission
+        </h1>
+        <div class="diap-linea"></div>
+        <p class="diap-texto">
+          We believe nature is a problem<br />
+          to be solved.<br />
+          Unpredictable. Inaccessible.<br />
+          Inefficient.<br />
+          We replaced it with something better.
+        </p>
+      </div>
+    </div>
+
+    <!-- Diapositiva 3 — El sistema SEED -->
+    <div class="diapositiva" id="diap-3">
+
+      <!-- <div class="diap-imagen">
+        <img src="imagenes/seed.jpg" alt="" />
+      </div> -->
+
+      <div class="diap-contenido">
+        <span class="diap-numero">EDEN SYSTEMS — 03 / 05</span>
+        <h1 class="diap-titulo">
+          The S.E.E.D<br />System
+        </h1>
+        <div class="diap-linea"></div>
+        <p class="diap-texto">
+          12 calibrated sensory experiences.<br />
+          Audio. Visual. Symbolic.<br />
+          Delivered to your controlled environment.<br />
+          No outdoors required.
+        </p>
+      </div>
+    </div>
+
+    <!-- Diapositiva 4 — Lo que ofrecemos -->
+    <div class="diapositiva" id="diap-4">
+
+      <!-- <div class="diap-imagen">
+        <img src="imagenes/oferta.jpg" alt="" />
+      </div> -->
+
+      <div class="diap-contenido">
+        <span class="diap-numero">EDEN SYSTEMS — 04 / 05</span>
+        <h1 class="diap-titulo">
+          What We<br />Offer
+        </h1>
+        <div class="diap-linea"></div>
+        <p class="diap-texto">
+          Full system access.<br />
+          Lifetime subscription.<br />
+          A purpose in the new world.<br />
+          No outdoor exposure required.
+        </p>
+      </div>
+    </div>
+
+    <!-- Diapositiva 5 — Llamada a iniciar la entrevista -->
+    <div class="diapositiva con-fondo" id="diap-5">
+      <div class="diap-contenido">
+        <span class="diap-numero">EDEN SYSTEMS — 05 / 05</span>
+        <h1 class="diap-titulo">
+          Are You<br />Ready?
+        </h1>
+        <div class="diap-linea"></div>
+        <p class="diap-texto">
+          The system is waiting.<br />
+          One last step remains.<br />
+          <br />
+          <!-- Este botón lleva a la página de entrevista -->
+          <!-- Está en la misma carpeta HTML/, no hace falta subir de nivel -->
+          <a class="btn-eden" href="entrevista.html">
+            Begin interview process →
+          </a>
+        </p>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         CONTROLES DE NAVEGACIÓN
+    ============================================================ -->
+    <div class="diap-controles">
+      <button class="btn-diap" id="btn-anterior">← Prev</button>
+      <span class="diap-contador" id="contador">1 / 5</span>
+      <button class="btn-diap" id="btn-siguiente">Next →</button>
+    </div>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ============================================================
+         JAVASCRIPT DE LAS DIAPOSITIVAS
+    ============================================================ -->
+    <script>
+      const diapositivas = document.querySelectorAll(".diapositiva");
+      const btnAnterior  = document.getElementById("btn-anterior");
+      const btnSiguiente = document.getElementById("btn-siguiente");
+      const contadorEl   = document.getElementById("contador");
+      let indice = 0;
+
+      /* Muestra la diapositiva del índice dado */
+      function mostrar(i) {
+        diapositivas.forEach(function (d) { d.classList.remove("activa"); });
+        diapositivas[i].classList.add("activa");
+        contadorEl.textContent = (i + 1) + " / " + diapositivas.length;
+      }
+
+      /* Botón siguiente */
+      btnSiguiente.addEventListener("click", function () {
+        if (indice < diapositivas.length - 1) { indice++; mostrar(indice); }
+      });
+
+      /* Botón anterior */
+      btnAnterior.addEventListener("click", function () {
+        if (indice > 0) { indice--; mostrar(indice); }
+      });
+
+      /* Teclado: flechas derecha/izquierda */
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          if (indice < diapositivas.length - 1) { indice++; mostrar(indice); }
+        }
+        if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          if (indice > 0) { indice--; mostrar(indice); }
+        }
+      });
+    </script>
+
+  </body>
+</html>
