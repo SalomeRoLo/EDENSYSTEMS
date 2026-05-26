@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <!-- ============================================================
+  El objetivo de la página era ocntinuar el mundo de mi proyecto central del TXTM. Para eso me fijé especialmente en la estética que habia adoptado en dichos trabajos para tratar de trasladarla y hacerla homogenea.
+
+  El trabajo consiste en ...
+    ============================================================ -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="Eden Systems — Synthetic Ecological Experience Device." />
+    <meta name="author" content="Eden Systems Corp." />
+    <title>Eden Systems — S.E.E.D</title>
+
+    <!-- ============================================================
+         ICONO DE PESTAÑA
+         El archivo favicon.ico debe estar en la carpeta assets/
+
+         Me pregunté que era favicon.ico potque nucna lo habia visto. No quería que se viese
+    ============================================================ -->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+
+    <!-- ============================================================
+         TIPOGRAFÍAS: FORMA DJR TEXT + NITTI TYPEWRITER (Adobe Fonts)
+      En mi proyecto de Diseño (S.E.E.D) usé unas tipografias en concreto, por lo que quería mantenerlas. El problema es que no estaban para descarga gratuita ni en google fonts
+
+      Para arreglar eso busqueé en google como utilizar fuentes de adobe para crear una pgina web externa. Para esto la solucion es crear un proyecto web en adobe fonts, así te genera ese link que he puesto
+                 
+    ============================================================ -->
+    <link rel="stylesheet" href="https://use.typekit.net/int7qyn.css" />
+
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+
+    <!-- ============================================================
+         BOOTSTRAP — cargado desde CDN externo
+         La plantilla original lo incluía dentro del CSS provoando que hubiesen muchas líneas (11.000 líneas), haciendolo inasumible para mi. Por ello pregunté a la IA cual era el problema y me explió que tenía el CDN dentro...
+
+         La solución fue cargarlo desde fuera para hacerlo más corto, 
+         Aquí lo cargamos desde fuera: más limpio y nuestro estilos.css
+         queda mucho más corto y legible.
+    ============================================================ -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- ============================================================
+         ESTILOS PROPIOS DEL PROYECTO
+         Un solo archivo CSS para toda la web (index, diapositivas, etc.)
+    ============================================================ -->
+    <link href="css/estilos.css" rel="stylesheet" />
+  </head>
+
+  <body id="inicio">
+
+    <!-- ============================================================
+         BARRA DE NAVEGACIÓN
+         fixed-top: se queda fija arriba aunque hagas scroll
+         navbar-expand-lg: en pantallas grandes muestra los links,
+         en móvil los esconde bajo el botón hamburguesa
+    ============================================================ -->
+    <nav class="navbar navbar-expand-lg fixed-top" id="navPrincipal">
+      <div class="container">
+
+        <!-- Nombre de empresa — siempre en mayúsculas, Forma DJR Text -->
+        <a class="navbar-brand" href="#inicio">EDEN SYSTEMS</a>
+
+        <!-- ======================================================
+             BOTÓN HAMBURGUESA (solo visible en móvil)
+             data-bs-toggle + data-bs-target: Bootstrap abre/cierra
+             el elemento con id="menuResponsivo" al pulsarlo
+        ====================================================== -->
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#menuResponsivo"
+          aria-controls="menuResponsivo"
+          aria-expanded="false"
+          aria-label="Abrir menú"
+        >
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- ======================================================
+             LINKS DE NAVEGACIÓN
+             ms-auto: empuja el menú a la derecha (margin-start: auto)
+        ====================================================== -->
+        <div class="collapse navbar-collapse" id="menuResponsivo">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="#productos">Products</a>
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="#sobre-nosotros">About</a>
+            </li>
+            <li class="nav-item mx-0 mx-lg-1">
+              <a class="nav-link py-3 px-0 px-lg-3" href="#newsletter">Subscribe</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </nav>
+    <!-- FIN NAVBAR -->
+
+
+    <!-- ============================================================
+         ENCABEZADO PRINCIPAL (Header)
+         Ocupa casi toda la altura de la pantalla (95vh).
+         Degradado: verde pálido #e4e7b0 → crema #fffff5
+         El pequeño hueco del crema que asoma abajo invita a bajar.
+    ============================================================ -->
+    <header class="encabezado">
+      <div class="container h-100">
+        <div class="encabezado-contenido">
+
+          <!-- Nombre empresa — Forma DJR Text Medium, siempre mayúsculas -->
+          <h1 class="encabezado-titulo">EDEN SYSTEMS</h1>
+
+          <!-- Nombre del producto -->
+          <p class="encabezado-producto">S.E.E.D</p>
+
+          <!-- Línea separadora fina -->
+          <div class="linea-fina my-4"></div>
+
+          <!-- Eslogan — Nitti Typewriter, tomado del packaging físico -->
+          <p class="encabezado-eslogan">
+            Synthetic Ecological Experience Device.<br />
+            Grow nature without exposure to it.
+          </p>
+
+          <!-- ======================================================
+               DATOS TÉCNICOS CORPORATIVOS
+               La fecha muestra el día y mes actuales pero en 2056.
+               El span id="fecha-sistema" lo rellena el JavaScript
+               automáticamente cada vez que se carga la página.
+          ====================================================== -->
+          <p class="encabezado-datos">
+            Batch No: ES-06-2056 &nbsp;&middot;&nbsp;
+            Origin: New Geneva &nbsp;&middot;&nbsp;
+            <span id="fecha-sistema"></span> &nbsp;&middot;&nbsp;
+            Status: Stabilized
+          </p>
+
+        </div>
+      </div>
+
+      <!-- Indicador visual de scroll — anima al usuario a bajar -->
+      <div class="scroll-hint">
+        <span>↓</span>
+      </div>
+    </header>
+    <!-- FIN HEADER -->
+
+
+    <!-- ============================================================
+         SECCIÓN PRODUCTOS
+         3 tarjetas que enlazan a páginas HTML separadas.
+         Fondo crema #fffff5
+    ============================================================ -->
+    <section class="seccion-pagina seccion-productos" id="productos">
+      <div class="container">
+
+        <!-- Título — Forma DJR Text Medium -->
+        <h2 class="titulo-seccion">Products</h2>
+        <div class="linea-fina mb-5"></div>
+
+        <!-- ======================================================
+             REJILLA DE 3 COLUMNAS (Bootstrap Grid)
+             col-md-6 col-lg-4: en móvil = 1 col, tablet = 2, PC = 3
+             g-4: espacio entre tarjetas
+        ====================================================== -->
+        <div class="row g-4">
+
+          <!-- TARJETA 1: TIENDA -->
+          <div class="col-md-6 col-lg-4">
+            <a class="tarjeta-producto" href="HTML/tienda.html">
+              <!-- Etiqueta de estado — Forma DJR Text Light, mayúsculas -->
+              <span class="tarjeta-etiqueta">AVAILABLE NOW</span>
+              <!-- Título — Forma DJR Text Medium -->
+              <h3 class="tarjeta-titulo">Store</h3>
+              <!-- Descripción — Nitti Typewriter -->
+              <p class="tarjeta-descripcion">
+                Acquire your S.E.E.D kit.<br />
+                Begin the process.
+              </p>
+              <!-- Flecha — Forma DJR Text -->
+              <span class="tarjeta-flecha">→</span>
+            </a>
+          </div>
+
+          <!-- TARJETA 2: FAKE NEWS -->
+          <div class="col-md-6 col-lg-4">
+            <a class="tarjeta-producto" href="HTML/fake-news.html">
+              <span class="tarjeta-etiqueta">LIVE UPDATES</span>
+              <h3 class="tarjeta-titulo">News Feed</h3>
+              <p class="tarjeta-descripcion">
+                Stay informed.<br />
+                Eden Systems curates the truth you need.
+              </p>
+              <span class="tarjeta-flecha">→</span>
+            </a>
+          </div>
+
+          <!-- TARJETA 3: SIMULACIÓN -->
+          <div class="col-md-6 col-lg-4">
+            <a class="tarjeta-producto" href="HTML/juego.html">
+              <span class="tarjeta-etiqueta">BETA ACCESS</span>
+              <h3 class="tarjeta-titulo">Simulation</h3>
+              <p class="tarjeta-descripcion">
+                A fully rendered natural environment.<br />
+                No outdoors required.
+              </p>
+              <span class="tarjeta-flecha">→</span>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+    <!-- FIN SECCIÓN PRODUCTOS -->
+
+
+    <!-- ============================================================
+         SECCIÓN ABOUT
+         Fondo con degradado verde → crema (igual que el header).
+         El botón lleva a HTML/diapositivas.html
+    ============================================================ -->
+    <section class="seccion-pagina seccion-about" id="sobre-nosotros">
+      <div class="container">
+
+        <h2 class="titulo-seccion">About Eden Systems</h2>
+        <div class="linea-fina mb-5"></div>
+
+        <!-- Dos columnas de texto justificadas a la derecha -->
+        <div class="row">
+          <div class="col-lg-5 offset-lg-1 mb-4 mb-lg-0">
+            <!-- offset-lg-1: desplaza la columna para no ir pegada al borde -->
+            <p class="texto-about">
+              Eden Systems was founded with a singular mission:
+              to solve the problem of nature.
+              Unpredictable. Inefficient. Inaccessible.
+              We digitized it. We improved it.
+              Now it belongs to everyone.
+            </p>
+          </div>
+          <div class="col-lg-5">
+            <p class="texto-about">
+              Our proprietary S.E.E.D technology delivers
+              a fully calibrated sensory experience —
+              audio, visual, and symbolic —
+              without the inconvenience
+              of leaving your space.
+            </p>
+          </div>
+        </div>
+
+        <!-- Llamada a la acción -->
+        <div class="about-cta mt-5">
+          <p class="cta-pregunta">Do you want to be part of Eden Systems?</p>
+          <!-- Enlaza a la carpeta HTML/ donde viven las diapositivas -->
+          <a class="btn-eden" href="HTML/diapositivas.html">Learn more →</a>
+        </div>
+
+      </div>
+    </section>
+    <!-- FIN SECCIÓN ABOUT -->
+
+
+    <!-- ============================================================
+         SECCIÓN NEWSLETTER
+         Formulario de suscripción — sustituye a "Contact Me"
+         Fondo crema, formulario alineado a la derecha
+    ============================================================ -->
+    <section class="seccion-pagina seccion-newsletter" id="newsletter">
+      <div class="container">
+
+        <h2 class="titulo-seccion">Subscribe</h2>
+        <div class="linea-fina mb-3"></div>
+
+        <p class="newsletter-descripcion">
+          Receive curated information directly to your inbox.<br />
+          Eden Systems News — daily truth, optimized for you.
+        </p>
+
+        <!-- row justify-content-end: empuja el formulario a la derecha -->
+        <div class="row justify-content-end">
+          <div class="col-lg-5 col-xl-4">
+
+            <form id="formulario-newsletter">
+
+              <!-- Campo Nombre — form-floating hace que el label suba al escribir -->
+              <div class="form-floating mb-3">
+                <input
+                  class="form-control campo-eden"
+                  id="nombre"
+                  type="text"
+                  placeholder="Your name"
+                  required
+                />
+                <!-- required: el formulario no envía si este campo está vacío -->
+                <label for="nombre">Full Name</label>
+              </div>
+
+              <!-- Campo Email -->
+              <div class="form-floating mb-4">
+                <input
+                  class="form-control campo-eden"
+                  id="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  required
+                />
+                <label for="email">Email Address</label>
+              </div>
+
+              <!-- Aviso legal distópico — Nitti Typewriter muy pequeño -->
+              <p class="aviso-legal">
+                By subscribing, you agree to receive curated content
+                from Eden Systems Corp. Unsubscription is not currently
+                supported. Your data is safe with us.
+              </p>
+
+              <!-- Botón alineado a la derecha — Forma DJR Text -->
+              <div class="text-end">
+                <button class="btn-eden" id="boton-enviar" type="submit">
+                  Connect to feed →
+                </button>
+              </div>
+
+              <!-- Mensaje de éxito — oculto por defecto, JS lo muestra -->
+              <!-- d-none = display:none de Bootstrap -->
+              <div class="d-none mt-3 text-end" id="mensajeExito">
+                <p class="mensaje-exito">
+                  Subscription confirmed. Welcome to the system.
+                </p>
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+    <!-- FIN SECCIÓN NEWSLETTER -->
+
+
+    <!-- ============================================================
+         PIE DE PÁGINA
+         Degradado verde pálido → crema (igual que header y about),
+         con el texto sobre esa base clara.
+    ============================================================ -->
+    <footer class="pie-pagina">
+      <div class="container">
+        <div class="row">
+
+          <!-- Columna 1: Sede -->
+          <div class="col-lg-4 mb-5 mb-lg-0">
+            <!-- Forma DJR Text, mayúsculas -->
+            <h4 class="pie-titulo">HEADQUARTERS</h4>
+            <p class="pie-texto">
+              Eden Systems Corp.<br />
+              Sector 7 — Grid 04.2<br />
+              Post-Urban Zone, EU
+            </p>
+          </div>
+
+          <!-- Columna 2: Redes — centrada -->
+          <div class="col-lg-4 mb-5 mb-lg-0 text-center">
+            <h4 class="pie-titulo">NETWORK</h4>
+            <a class="btn-social mx-1" href="#!"><i class="fab fa-fw fa-instagram"></i></a>
+            <a class="btn-social mx-1" href="#!"><i class="fab fa-fw fa-twitter"></i></a>
+            <a class="btn-social mx-1" href="#!"><i class="fab fa-fw fa-youtube"></i></a>
+          </div>
+
+          <!-- Columna 3: Legal — alineada a la derecha -->
+          <div class="col-lg-4 text-end">
+            <h4 class="pie-titulo">LEGAL</h4>
+            <p class="pie-texto">
+              Eden Systems Corp. holds no liability<br />
+              for sensory displacement, identity loss,<br />
+              or prolonged disconnection<br />
+              from organic reality.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </footer>
+
+    <!-- Barra de copyright -->
+    <div class="barra-copyright">
+      <div class="container">
+        <small>© 2056 EDEN SYSTEMS CORP. — ALL SIMULATIONS RESERVED.</small>
+      </div>
+    </div>
+    <!-- FIN FOOTER -->
+
+
+    <!-- ============================================================
+         SCRIPTS — al final del body para que la página cargue primero
+         1. Bootstrap JS: necesario para el menú hamburguesa
+         2. script.js: efectos propios (navbar, fecha, formulario)
+    ============================================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/script.js"></script>
+
+  </body>
+</html>
